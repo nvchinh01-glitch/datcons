@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DATCONS DAILY">
+    <meta name="theme-color" content="#0f172a">
+    <link id="dynamicAppIcon" rel="icon" type="image/png" href="">
+    <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
+    <title>DATCONS DAILY - Nhật Ký Công Trình AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+    <script>
+        (function() {
+            function makePngIcon(size) {
+                const c = document.createElement("canvas");
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext("2d");
+                ctx.fillStyle = "#0f172a";
+                ctx.fillRect(0, 0, size, size);
+                const pad = Math.round(size * 0.12);
+                ctx.fillStyle = "#f59e0b";
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, Math.round(size * 0.16));
+                } else {
+                    ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+                }
+                ctx.fill();
+                ctx.fillStyle = "#0f172a";
+                ctx.font = `900 ${Math.round(size * 0.42)}px sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("DC", size / 2, size / 2 + Math.round(size * 0.03));
+                return c.toDataURL("image/png");
+            }
+
+            window.addEventListener("DOMContentLoaded", function() {
+                const icon192 = makePngIcon(192);
+                const icon512 = makePngIcon(512);
+                const appIcon = document.getElementById("dynamicAppIcon");
+                const appleIcon = document.getElementById("dynamicAppleIcon");
+                if (appIcon) appIcon.href = icon192;
+                if (appleIcon) appleIcon.href = icon192;
+
+                const manifest = {
+                    name: "DATCONS DAILY - Nhật Ký Công Trình AI",
+                    short_name: "DATCONS",
+                    description: "Ứng dụng Quản lý Công trình, Nhật ký AI & Vật tư DATCONS",
+                    start_url: window.location.href,
+                    scope: "./",
+                    display: "standalone",
+                    orientation: "portrait",
+                    background_color: "#0f172a",
+                    theme_color: "#0f172a",
+                    icons: [
+                        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const manifestLink = document.createElement("link");
+                manifestLink.rel = "manifest";
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+
+                if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: "application/javascript" });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            });
+
+            window.deferredInstallPrompt = null;
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                window.deferredInstallPrompt = e;
+                const btn = document.getElementById("headerInstallBtn");
+                if (btn) btn.classList.add("animate-pulse");
+            });
+        })();
+    </script>
+</head>
+<body class="text-slate-800 antialiased w-full min-h-[100dvh] bg-slate-50">
+
+    <div class="w-full min-h-[100dvh] bg-slate-50 flex flex-col relative overflow-x-hidden">
+
+        <!-- Thanh tiêu đề ứng dụng -->
+        <header class="bg-slate-950 text-white sticky top-0 z-30 shadow-md w-full">
+            <div class="max-w-4xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-xs shrink-0 shadow">
+                        DC
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm font-black tracking-tight text-white truncate">DATCONS DAILY</h1>
+                        <p class="text-[10px] text-amber-400 font-semibold truncate">Quản lý Công trình & Vật tư AI</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="headerInstallBtn" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
+                        <span>📲</span> Cài App
+                    </button>
+                    <button id="roleBadgeBtn" onclick="openRoleModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer">
+                        <span id="roleIcon">🔒</span>
+                        <span id="roleText">Nhân viên</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh chọn dự án nhanh -->
+            <div class="max-w-4xl mx-auto px-4 pb-2.5 flex items-center gap-2">
+                <button onclick="openProjectManagerModal()" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer transition">
+                    <span id="activeProjectTriggerText" class="truncate">🏗️ Đang tải dự án...</span>
+                    <span class="text-[10px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded-md border border-slate-700 shrink-0" id="projectCountBadge">0 DA ▾</span>
+                </button>
+                <button onclick="openNewProjectModal()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl shrink-0 cursor-pointer shadow">
+                    + Dự án
+                </button>
+            </div>
+        </header>
+
+        <!-- Thông báo nổi (Toast) -->
+        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 transform -translate-y-10 opacity-0 transition-all duration-300 pointer-events-none w-[90%] max-w-sm">
+            <div class="bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-semibold">
+                <span class="text-emerald-400 text-base">✔</span>
+                <span id="toastMessage">Đã lưu dữ liệu thành công!</span>
+            </div>
+        </div>
+
+        <!-- Nội dung chính các Tab -->
+        <main class="flex-1 w-full max-w-4xl mx-auto p-4 pb-24 space-y-4 overflow-y-auto">
+
+            <!-- ================= TAB 1: CHỤP ẢNH & NHẬT KÝ AI ================= -->
+            <div id="tab-capture" class="tab-pane space-y-4">
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md border border-slate-700">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <span id="heroContractNo" class="text-[10px] uppercase tracking-wider font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">HĐ số: ...</span>
+                            <h2 id="heroProjectName" class="text-sm font-extrabold mt-1.5 leading-snug">Tên dự án</h2>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-[10px] text-slate-400">Ngày thi công</div>
+                            <div id="heroDayCounter" class="text-lg font-black text-emerald-400">Ngày 1</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-700/80 flex justify-between text-[11px] text-slate-300">
+                        <span>Khởi công: <strong id="heroStartDate" class="text-white">--/--/----</strong></span>
+                        <span>Thời hạn: <strong id="heroDuration" class="text-white">-- ngày</strong></span>
+                    </div>
+                </div>
+
+                <!-- Khu vực chụp ảnh công việc hiện trường -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                            <span>📸</span> Chụp Hiện Trường Xuất Nhật Ký AI
+                        </h3>
+                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200">Tính năng chính</span>
+                    </div>
+
+                    <div id="sitePhotoPreviewBox" class="relative rounded-2xl overflow-hidden bg-slate-100 border-2 border-dashed border-slate-300 h-48 flex flex-col items-center justify-center text-center p-4">
+                        <img id="sitePhotoImg" src="" alt="Ảnh hiện trường" class="hidden w-full h-full object-cover">
+                        <div id="sitePhotoPlaceholder" class="space-y-1.5">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">📷</div>
+                            <p class="text-xs font-bold text-slate-700">Chụp hình công tác đang thi công</p>
+                            <p class="text-[11px] text-slate-500">AI sẽ tự viết nhật ký ngày, tính sản lượng theo hợp đồng & nhắc việc chuẩn bị tiếp theo</p>
+                        </div>
+                    </div>
+
+                    <input type="file" id="siteCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleSiteImageUpload(event)">
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="document.getElementById('siteCameraInput').click()" class="py-3 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-xs cursor-pointer">
+                            <span>📷</span> Chụp ảnh ngay
+                        </button>
+                        <button onclick="loadSampleSiteImage()" class="py-3 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-1.5 text-xs cursor-pointer">
+                            <span>🖼️</span> Ảnh mẫu thi công
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Ghi chú bổ sung / Quân số / Thời tiết:</label>
+                        <textarea id="siteFieldNotes" rows="2" placeholder="VD: Thời tiết nắng ráo. Đang đổ bê tông dầm sàn tầng 2..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+
+                    <button id="btnAnalyzeSite" onclick="analyzeSiteWork()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-xs cursor-pointer">
+                        <span>✨</span> Phân Tích Ảnh & Xuất Nhật Ký Ngày AI
+                    </button>
+                </div>
+
+                <!-- Kết quả Nhật ký & Báo cáo sản lượng AI tạo ra -->
+                <div id="aiReportResultBox" class="hidden bg-white rounded-2xl p-4 shadow-md border border-emerald-200 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span class="text-xs font-extrabold text-emerald-700 flex items-center gap-1.5">
+                            <span>📋</span> BÁO CÁO NHẬT KÝ & SẢN LƯỢNG AI
+                        </span>
+                        <span id="aiReportDate" class="text-[10px] font-bold text-slate-500"></span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div class="font-bold text-slate-900 mb-1">1. Công tác thi công trong ngày:</div>
+                            <p id="aiWorkDesc" class="text-slate-700 leading-relaxed"></p>
+                        </div>
+
+                        <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 flex justify-between items-center">
+                            <div>
+                                <div class="font-bold text-emerald-950">2. Sản lượng ước tính ngày:</div>
+                                <div id="aiWorkVolume" class="text-[11px] text-emerald-800 mt-0.5"></div>
+                            </div>
+                            <div class="text-right">
+                                <div id="aiWorkValue" class="text-sm font-black text-emerald-700">0 đ</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200">
+                            <div class="font-bold text-amber-950 mb-1">3. Công việc chuẩn bị sắp tới (Theo tiến độ HĐ):</div>
+                            <p id="aiNextPrep" class="text-amber-900 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="saveCurrentLogEntry()" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl text-xs shadow cursor-pointer">
+                            💾 Lưu vào Sổ Nhật Ký
+                        </button>
+                        <button onclick="copyLatestReport()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs cursor-pointer">
+                            📋 Sao chép gửi CĐT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nút xuất Báo Cáo Tổng Hợp Cuối Ngày (All-in-One) -->
+                <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm border border-slate-800 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-extrabold text-amber-400">📤 Báo Cáo Tổng Hợp Cuối Ngày</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">Gộp Nhật ký + Quân số + Vật tư + Thu chi gửi Zalo</div>
+                    </div>
+                    <button onclick="exportAllInOneDailyReport()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-xs shrink-0 cursor-pointer shadow">
+                        Copy Báo Cáo
+                    </button>
+                </div>
+
+                <!-- ================= TRỢ LÝ KỸ SƯ AI GEMINI ĐA NĂNG ================= -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center text-sm shadow-xs">✨</div>
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
+                                    Trợ Lý Kỹ Sư AI Gemini
+                                    <span class="text-[9px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-200">Linh hoạt</span>
+                                </h3>
+                                <p class="text-[10px] text-slate-500">Hỏi đáp hiện trường, bóc tách vật tư, tra TCVN, soạn báo cáo</p>
+                            </div>
+                        </div>
+                        <button onclick="clearGeminiChat()" class="text-[10px] font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg bg-slate-100 cursor-pointer">
+                            Làm mới
+                        </button>
+                    </div>
+
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <button onclick="sendQuickGeminiPrompt('Tóm tắt toàn bộ tiến độ, tồn kho vật tư, quân số và dòng tiền thu chi của dự án đang mở hiện tại.')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                            📊 Tóm tắt dự án hôm nay
+                        </button>
+                        <button onclick="sendQuickGeminiPrompt('Soạn tin nhắn báo cáo ngắn gọn, chuyên nghiệp gửi Chủ đầu tư qua Zalo dựa trên nhật ký và quân số hôm nay.')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                            💬 Soạn tin gửi Chủ đầu tư
+                        </button>
+                        <button onclick="sendQuickGeminiPrompt('Kiểm tra các lưu ý kỹ thuật & tiêu chuẩn nghiệm thu TCVN quan trọng cho hạng mục sắp thi công tiếp theo của dự án.')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                            📐 Tư vấn kỹ thuật TCVN
+                        </button>
+                    </div>
+
+                    <div id="geminiChatMessages" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 max-h-64 overflow-y-auto space-y-2.5 text-xs">
+                        <div class="flex items-start gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[11px] shrink-0 mt-0.5">✨</span>
+                            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-2.5 text-slate-700 leading-relaxed shadow-2xs">
+                                Xin chào! Tôi là <strong>Trợ Lý Kỹ Sư AI Gemini</strong> của <strong>DATCONS DAILY</strong>. Tôi đã nắm dữ liệu dự án đang mở (Hợp đồng, Nhật ký, Kho vật tư, Chấm công, Thu chi). Bạn có thể nhắn yêu cầu bất kỳ hoặc đính kèm ảnh hiện trường/hóa đơn để tôi xử lý ngay!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="geminiChatImagePreviewBox" class="hidden flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-[11px]">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img id="geminiChatImgThumb" src="" alt="Ảnh đính kèm" class="w-9 h-9 rounded-lg object-cover border border-indigo-300 shrink-0">
+                            <span class="font-bold text-indigo-900 truncate">Đã đính kèm ảnh cho Gemini phân tích</span>
+                        </div>
+                        <button onclick="removeGeminiChatImage()" class="text-rose-600 font-extrabold text-xs px-2 cursor-pointer">✕</button>
+                    </div>
+
+                    <div class="flex items-center justify-between px-1">
+                        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="geminiUseSearchToggle" class="rounded text-indigo-600">
+                            <span>🌐 Tra cứu thông tin thực tế trên Web (Giá vật tư, TCVN...)</span>
+                        </label>
+                    </div>
+
+                    <input type="file" id="geminiChatFileInput" accept="image/*" class="hidden" onchange="handleGeminiChatImage(event)">
+                    <div class="flex items-end gap-1.5">
+                        <button onclick="document.getElementById('geminiChatFileInput').click()" title="Đính kèm ảnh" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 shrink-0 cursor-pointer text-sm">
+                            📎
+                        </button>
+                        <textarea id="geminiChatInput" rows="1" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendGeminiChatMessage();}" placeholder="Hỏi Gemini bất cứ điều gì về công trình..." class="flex-1 px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                        <button id="btnSendGeminiChat" onclick="sendGeminiChatMessage()" class="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl text-xs shrink-0 shadow cursor-pointer">
+                            Gửi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: VẬT TƯ & KHO (T7 -> T6) ================= -->
+            <div id="tab-materials" class="tab-pane hidden space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] font-extrabold text-amber-950">📅 Kỳ Kho Tuần (Thứ 7 → Thứ 6)</div>
+                        <div id="matWeekRangeText" class="text-[10px] text-amber-800 font-semibold mt-0.5">--/-- → --/--</div>
+                    </div>
+                    <button onclick="exportWeeklyMaterialReport()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-[11px] shadow-xs shrink-0 cursor-pointer">
+                        📤 Xuất báo cáo T6
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                        <span>📦</span> Chụp Hình Nhận Vật Tư (AI Kiểm Đếm)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        AI tự đếm <strong>số lượng</strong> (cây thép, viên gạch/đá chẻ, bao xi măng, thiết bị điện nước) hoặc tính <strong>mét khối (m³)</strong> (cát, đá 1×2, đá 4×6, đất san lấp).
+                    </p>
+
+                    <input type="file" id="matCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleMaterialImageUpload(event)">
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="document.getElementById('matCameraInput').click()" class="py-3 px-3 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-xs cursor-pointer">
+                            <span>📸</span> Chụp ảnh nhận hàng
+                        </button>
+                        <button onclick="loadSampleMaterialImage()" class="py-3 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-1.5 text-xs cursor-pointer">
+                            <span>🔩</span> Ảnh mẫu nhận thép
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <h4 class="font-extrabold text-slate-800 text-xs">➖ Ghi nhận xuất dùng vật tư trong ngày</h4>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" id="matOutName" placeholder="Tên vật tư..." class="col-span-2 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="number" id="matOutQty" placeholder="Số lượng" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="matOutUnit" class="px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="cây">cây</option>
+                            <option value="bó">bó</option>
+                            <option value="bao">bao</option>
+                            <option value="viên">viên</option>
+                            <option value="cái">cái</option>
+                            <option value="cuộn">cuộn</option>
+                            <option value="m3">m³</option>
+                        </select>
+                        <input type="text" id="matOutNote" placeholder="Đội nhận / Hạng mục..." class="col-span-2 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <button onclick="recordMaterialOut()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold rounded-xl text-xs border border-rose-200 cursor-pointer">
+                        + Lưu phiếu xuất kho ngày
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-slate-900 text-xs">📊 Tổng hợp Nhập – Xuất – Tồn (T7 → T6)</h4>
+                        <span id="matTxCountBadge" class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-lg text-slate-600">0 phiếu</span>
+                    </div>
+                    <div id="materialSummaryList" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 3: CHẤM CÔNG & BẢNG LƯƠNG CÔNG NHẬT (T7 -> T6) ================= -->
+            <div id="tab-labor" class="tab-pane hidden space-y-4">
+                <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">👷 Bảng Lương Công Nhật & Đội Khoán</div>
+                            <div id="laborWeekRangeText" class="text-[10px] text-amber-700 font-bold">Kỳ lương: T7 → T6</div>
+                        </div>
+                        <button onclick="syncLaborToDiary()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold rounded-xl text-[10px] border border-blue-200 cursor-pointer">
+                            Đồng bộ Nhật ký ↗
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                        <button onclick="switchLaborSubTab('daily')" id="subBtn-daily" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-xs cursor-pointer">1. Chấm công T7→T6</button>
+                        <button onclick="switchLaborSubTab('teams')" id="subBtn-teams" class="py-1.5 rounded-lg text-slate-600 cursor-pointer">2. Đội khoán</button>
+                        <button onclick="switchLaborSubTab('weekly')" id="subBtn-weekly" class="py-1.5 rounded-lg text-slate-600 cursor-pointer">3. Bảng lương T6</button>
+                    </div>
+                </div>
+
+                <div id="laborSub-daily" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <span class="text-xs font-extrabold text-slate-800 block">Chấm công theo tuần (Thứ 7 → Thứ 6)</span>
+                                <span class="text-[10px] text-slate-500">Chạm vào từng ô ngày để đổi số công: 0 → 0.5 → 1.0 → 1.5 → 2.0</span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs min-w-[540px]">
+                                <thead>
+                                    <tr id="weeklyAttendanceHeader" class="bg-slate-900 text-white text-[10px] uppercase"></tr>
+                                </thead>
+                                <tbody id="dailyWorkersList" class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <div class="text-[11px] font-bold text-slate-700">+ Thêm nhân sự vào Bảng lương công nhật:</div>
+                            <div class="grid grid-cols-12 gap-1.5">
+                                <input type="text" id="newWorkerName" placeholder="Họ và tên..." class="col-span-5 px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                                <input type="text" id="newWorkerRole" placeholder="Chức vụ (Thợ/Phụ)" class="col-span-4 px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                                <input type="number" id="newWorkerRate" placeholder="Đơn giá" value="400000" class="col-span-3 px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                            </div>
+                            <button onclick="addDailyWorker()" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold rounded-xl text-xs cursor-pointer">
+                                + Thêm vào danh sách công nhật
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="laborSub-teams" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+                        <div class="text-xs font-extrabold text-slate-800">Quân số các đội khoán hôm nay</div>
+                        <div id="contractorTeamsList" class="space-y-2"></div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <input type="text" id="newTeamName" placeholder="Tên đội khoán (VD: Đội cốp pha Anh Bảy)..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="number" id="newTeamMain" placeholder="Thợ chính" class="px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                                <input type="number" id="newTeamHelper" placeholder="Thợ phụ" class="px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                                <button onclick="addContractorTeam()" class="bg-amber-500 text-slate-950 font-extrabold rounded-xl text-xs cursor-pointer">+ Lưu đội</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="laborSub-weekly" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-xs">📊 Bảng Lương Công Nhật (Chuẩn Form Kế Toán)</h4>
+                                <p class="text-[10px] text-slate-500">Nhập Phụ cấp & Tạm ứng trực tiếp để tính Thực lĩnh</p>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="downloadPayrollExcelCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl text-[11px] shadow cursor-pointer">
+                                    📥 Tải Excel (.csv)
+                                </button>
+                                <button onclick="exportWeeklyLaborReport()" class="px-3 py-1.5 bg-slate-900 text-amber-400 font-extrabold rounded-xl text-[11px] cursor-pointer">
+                                    📋 Copy Zalo
+                                </button>
+                            </div>
+                        </div>
+                        <div id="weeklyLaborSummaryBox" class="space-y-2.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 4: THU - CHI DỰ ÁN MỖI NGÀY ================= -->
+            <div id="tab-finance" class="tab-pane hidden space-y-4">
+                <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] text-slate-400 font-bold uppercase">Tồn quỹ dự án hiện tại</span>
+                        <button onclick="syncExpenseToDiary()" class="px-2.5 py-1 bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded-lg text-[10px] font-bold cursor-pointer">
+                            Đẩy chi ngày vào Nhật ký ↗
+                        </button>
+                    </div>
+                    <div id="finBalanceAmount" class="text-2xl font-black text-emerald-400">0 đ</div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-xs">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Tổng Thu lũy kế</span>
+                            <strong id="finTotalIn" class="text-emerald-300">+ 0 đ</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Tổng Chi lũy kế</span>
+                            <strong id="finTotalOut" class="text-rose-400">- 0 đ</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <h3 class="font-extrabold text-slate-900 text-xs">💰 Cập nhật Thu – Chi ngày</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="finType" class="px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="OUT">➖ CHI TIỀN (-)</option>
+                            <option value="IN">➕ THU TIỀN (+)</option>
+                        </select>
+                        <input type="date" id="finDate" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <input type="number" id="finAmount" placeholder="Số tiền (VNĐ)..." class="w-full px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                    <input type="text" id="finNote" placeholder="Nội dung (VD: Mua vật tư phụ, tạm ứng tổ đội, nhận CĐT)..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                    <button onclick="addFinanceRecord()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold rounded-xl text-xs cursor-pointer">
+                        💾 Lưu giao dịch Thu / Chi
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-slate-900 text-xs">Sổ quỹ Thu – Chi dự án</h4>
+                        <button onclick="exportFinanceReport()" class="text-[11px] font-bold text-blue-600 cursor-pointer">Xuất sổ quỹ ↗</button>
+                    </div>
+                    <div id="financeList" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 5: HỢP ĐỒNG & SỔ NHẬT KÝ ================= -->
+            <div id="tab-contract" class="tab-pane hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 text-sm">📑 Hợp Đồng & Tiến Độ Dự Án</h3>
+                        <span id="contractLockIndicator" class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">🔒 Chỉ Admin sửa</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên dự án / Công trình:</label>
+                            <input type="text" id="cfgProjectName" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Số hợp đồng:</label>
+                                <input type="text" id="cfgContractNo" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chủ đầu tư:</label>
+                                <input type="text" id="cfgClientName" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngày khởi công:</label>
+                                <input type="date" id="cfgStartDate" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Thời hạn (ngày):</label>
+                                <input type="number" id="cfgDuration" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Các hạng mục & Đơn giá hợp đồng (để AI tính sản lượng):</label>
+                            <textarea id="cfgScope" rows="3" class="contract-input w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+                        </div>
+
+                        <button id="btnSaveContract" onclick="saveContractChanges()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-xs shadow cursor-pointer">
+                            💾 Lưu cập nhật Hợp đồng (Admin)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sao lưu & Khôi phục dữ liệu toàn hệ thống -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 text-xs">🛡️ Sao Lưu & Khôi Phục Dữ Liệu Dự Án</h3>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">An toàn</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Tải tệp sao lưu <strong>.json</strong> để lưu trữ trên Google Drive / Zalo hoặc khôi phục lại toàn bộ dữ liệu khi đổi điện thoại.</p>
+                    <input type="file" id="backupRestoreInput" accept=".json" class="hidden" onchange="restoreFullBackupJson(event)">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="downloadFullBackupJson()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold rounded-xl text-xs cursor-pointer">
+                            ⬇️ Tải bản sao lưu
+                        </button>
+                        <button onclick="document.getElementById('backupRestoreInput').click()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs cursor-pointer">
+                            ⬆️ Khôi phục dữ liệu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sổ Nhật Ký & Lũy kế sản lượng đã lưu -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 text-sm">📚 Sổ Nhật Ký Đã Lưu</h3>
+                        <span id="totalCumulativeValue" class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">Lũy kế: 0 đ</span>
+                    </div>
+                    <div id="savedLogsList" class="space-y-2.5 text-xs"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Thanh điều hướng dưới cùng -->
+        <nav class="fixed bottom-0 left-0 right-0 w-full bg-white border-t border-slate-200 px-2 py-1.5 pb-safe z-30 grid grid-cols-5 gap-1 shadow-lg">
+            <button onclick="switchTab('capture')" id="nav-capture" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-extrabold cursor-pointer">
+                <span class="text-base">📸</span>
+                <span class="text-[10px] mt-0.5">Nhật ký AI</span>
+            </button>
+            <button onclick="switchTab('materials')" id="nav-materials" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold cursor-pointer">
+                <span class="text-base">📦</span>
+                <span class="text-[10px] mt-0.5">Vật tư</span>
+            </button>
+            <button onclick="switchTab('labor')" id="nav-labor" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold cursor-pointer">
+                <span class="text-base">👷</span>
+                <span class="text-[10px] mt-0.5">Chấm công</span>
+            </button>
+            <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold cursor-pointer">
+                <span class="text-base">💰</span>
+                <span class="text-[10px] mt-0.5">Thu Chi</span>
+            </button>
+            <button onclick="switchTab('contract')" id="nav-contract" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold cursor-pointer">
+                <span class="text-base">📑</span>
+                <span class="text-[10px] mt-0.5">HĐ & Sổ</span>
+            </button>
+        </nav>
+
+        <!-- ================= MODAL 1: NHẬN VẬT TƯ BẰNG HÌNH ẢNH ================= -->
+        <div id="materialReceiveModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-end sm:items-center justify-center p-3 backdrop-blur-xs">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                        <span>📦</span> AI Kiểm Đếm & Nhập Kho Vật Tư
+                    </h3>
+                    <button onclick="closeMaterialModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">✕</button>
+                </div>
+
+                <div class="relative rounded-2xl overflow-hidden bg-slate-900 h-40">
+                    <img id="matModalImg" src="" alt="Ảnh vật tư" class="w-full h-full object-cover">
+                    <div id="matAiScanning" class="absolute inset-0 bg-slate-950/70 flex flex-col items-center justify-center text-amber-400 text-xs font-bold gap-2">
+                        <span class="animate-spin text-2xl">⚙️</span>
+                        <span>AI đang nhận diện chủng loại & đếm số lượng...</span>
+                    </div>
+                    <div id="matAiBadge" class="hidden absolute bottom-2 left-2 right-2 bg-slate-950/90 text-white px-3 py-1.5 rounded-xl text-[11px] flex items-center justify-between border border-amber-500/40">
+                        <span id="matAiCountBadge" class="font-extrabold text-amber-400"></span>
+                        <span class="text-[10px] text-emerald-400 font-bold">✔ AI Đã đếm</span>
+                    </div>
+                </div>
+
+                <div id="matAiAnalysisBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-950">
+                    <div class="font-bold">Chi tiết kiểm đếm AI:</div>
+                    <p id="matAiExplanation" class="mt-0.5 text-amber-900"></p>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Chủng loại vật tư:</label>
+                        <input type="text" id="matInName" placeholder="VD: Thép cây D16 Hòa Phát..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Số lượng / Khối lượng:</label>
+                            <input type="number" step="0.01" id="matInQty" class="w-full px-3 py-2 bg-emerald-50 border border-emerald-300 rounded-xl font-black text-emerald-900">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Đơn vị tính:</label>
+                            <select id="matInUnit" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                                <option value="cây">cây (Thép xây dựng/hình)</option>
+                                <option value="bó">bó (Thép bó)</option>
+                                <option value="viên">viên (Gạch / Đá chẻ)</option>
+                                <option value="bao">bao (Xi măng)</option>
+                                <option value="cái">cái / bộ (Thiết bị điện nước)</option>
+                                <option value="cuộn">cuộn (Ống / Dây điện)</option>
+                                <option value="m3">m³ (Cát / Đá 1x2, 4x6 / Đất)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nhà cung cấp / Biển số xe giao:</label>
+                        <input type="text" id="matInSupplier" placeholder="VD: Xe 47C-123.45 - VLXD Thành Công" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="closeMaterialModal()" class="py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs cursor-pointer">Hủy</button>
+                    <button onclick="confirmSaveMaterialIn()" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl text-xs shadow cursor-pointer">
+                        ✔ Lưu Nhập Kho
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL 2: PHÂN QUYỀN ADMIN ================= -->
+        <div id="roleModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-xs">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-slate-900 text-sm">🛡️ Phân Quyền Quản Trị (Admin)</h3>
+                    <button onclick="closeRoleModal()" class="text-slate-400 text-lg leading-none cursor-pointer">✕</button>
+                </div>
+
+                <p class="text-slate-600 leading-relaxed">
+                    Nhân viên nội bộ được phép truy xuất dự án và <strong>nhập liệu mới</strong>, nhưng mọi dữ liệu đã lưu đều được khóa chống sửa đổi. Chỉ <strong>Admin</strong> mới được quyền chỉnh sửa hợp đồng hoặc xóa bản ghi.
+                </p>
+
+                <div id="adminUnlockForm" class="space-y-2.5">
+                    <label class="block font-bold text-slate-700">Nhập mã PIN Admin (Mặc định: <span class="text-amber-600">1234</span>):</label>
+                    <input type="password" id="adminPinInput" maxlength="8" placeholder="••••" class="w-full px-3 py-2.5 text-center text-base tracking-widest font-black bg-slate-100 border border-slate-300 rounded-xl">
+                    <button onclick="verifyAdminPin()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow cursor-pointer">
+                        Mở khóa quyền Admin
+                    </button>
+                </div>
+
+                <div id="adminActiveBox" class="hidden space-y-2.5">
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 font-bold text-center">
+                        ✅ Bạn đang ở chế độ Toàn Quyền ADMIN
+                    </div>
+                    <button onclick="lockAdminRole()" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl cursor-pointer">
+                        🔒 Khóa lại (Về chế độ Nhân viên)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL 3: KHỞI TẠO DỰ ÁN MỚI ================= -->
+        <div id="newProjectModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                        <span>🏗️</span> Khởi Tạo Dự Án Mới
+                    </h3>
+                    <button onclick="closeNewProjectModal()" class="text-slate-400 text-lg leading-none cursor-pointer">✕</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tên công trình / Dự án (*):</label>
+                        <input type="text" id="newProjName" placeholder="VD: Khu Dân Cư Nam Đà - Giai đoạn 2..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Số hợp đồng:</label>
+                            <input type="text" id="newProjContract" placeholder="VD: HĐ-05/2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Chủ đầu tư:</label>
+                            <input type="text" id="newProjClient" placeholder="Tên CĐT..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Ngày khởi công:</label>
+                            <input type="date" id="newProjStart" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Thời hạn (ngày):</label>
+                            <input type="number" id="newProjDays" placeholder="120" value="120" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Hạng mục & Đơn giá hợp đồng (để AI tính sản lượng):</label>
+                        <textarea id="newProjScope" rows="3" placeholder="- Đổ bê tông dầm sàn M300: 1.850.000 đ/m³&#10;- Xây tường gạch ống: 420.000 đ/m²&#10;- Cốt thép các loại: 22.500.000 đ/tấn" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <button type="button" onclick="cloneCurrentProjectToForm()" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">
+                            📋 Lấy mẫu đơn giá từ dự án hiện tại
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="closeNewProjectModal()" class="py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl cursor-pointer">Hủy</button>
+                    <button onclick="createNewProject()" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow cursor-pointer">
+                        + Khởi tạo ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL 3B: DANH SÁCH & TÌM KIẾM NHIỀU DỰ ÁN ================= -->
+        <div id="projectManagerModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs max-h-[90vh] flex flex-col">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100 shrink-0">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">📂 Danh Sách Dự Án DATCONS</h3>
+                        <p class="text-[10px] text-slate-500">Chạm vào dự án để chuyển đổi làm việc ngay</p>
+                    </div>
+                    <button onclick="closeProjectManagerModal()" class="text-slate-400 text-lg leading-none cursor-pointer">✕</button>
+                </div>
+
+                <div class="space-y-2 shrink-0">
+                    <div class="relative">
+                        <input type="text" id="projectSearchInput" oninput="renderProjectManagerList()" placeholder="🔍 Tìm tên công trình, số HĐ, chủ đầu tư..." class="w-full pl-3 pr-8 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl font-bold text-[11px]">
+                        <button onclick="setProjectFilter('ALL')" id="pFilter-ALL" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-xs cursor-pointer">Tất cả</button>
+                        <button onclick="setProjectFilter('ACTIVE')" id="pFilter-ACTIVE" class="py-1.5 rounded-lg text-slate-600 cursor-pointer">Đang thi công</button>
+                        <button onclick="setProjectFilter('DONE')" id="pFilter-DONE" class="py-1.5 rounded-lg text-slate-600 cursor-pointer">Hoàn thành</button>
+                    </div>
+                </div>
+
+                <div id="projectManagerList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[200px]"></div>
+
+                <div class="pt-2 border-t border-slate-100 shrink-0">
+                    <button onclick="closeProjectManagerModal(); openNewProjectModal();" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow cursor-pointer">
+                        + Khởi tạo dự án mới
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL 4: CÀI ĐẶT APP & XUẤT WEB ĐỘC LẬP ================= -->
+        <div id="installModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs max-h-[92vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h3 class="font-extrabold text-slate-900 text-sm">📲 Cài Đặt App & Xuất Link Web</h3>
+                    <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">✕</button>
+                </div>
+
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
+                    <div class="font-extrabold text-amber-950">Bước 1: Lấy tệp <code class="bg-white px-1.5 py-0.5 rounded border border-amber-300">index.html</code> đưa lên Web</div>
+                    <p class="text-[11px] text-amber-900 leading-relaxed">
+                        Tải tệp <strong>index.html</strong> về máy (hoặc bấm <strong>Copy Mã HTML</strong> dán lưu thành <code>index.html</code>), sau đó tải lên <strong>tiiny.host</strong> hoặc <strong>app.netlify.com/drop</strong>.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="downloadIndexHtmlFile()" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl shadow flex items-center justify-center gap-1 cursor-pointer">
+                            <span>⬇️</span> Tải / Lưu index.html
+                        </button>
+                        <button onclick="copyFullHtmlSource()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl flex items-center justify-center gap-1 cursor-pointer">
+                            <span>📋</span> Copy Mã HTML
+                        </button>
+                    </div>
+                    <div id="fallbackHtmlBox" class="hidden space-y-1.5 pt-1">
+                        <div class="text-[10px] font-bold text-rose-700">Trình duyệt đang chặn tải trực tiếp từ khung xem trước. Hãy nhấn giữ ô dưới → Chọn tất cả → Sao chép (hoặc dùng nút Chia sẻ):</div>
+                        <textarea id="fallbackHtmlTextarea" rows="3" readonly onclick="this.select()" class="w-full p-2 text-[10px] font-mono bg-white border border-amber-300 rounded-xl text-slate-800"></textarea>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-2xl space-y-2">
+                    <div class="font-extrabold text-indigo-950">🔑 Khóa Gemini API (Dùng khi chạy trên Web riêng)</div>
+                    <p class="text-[10px] text-indigo-800">Khi mở bằng link web riêng (Tiiny.host/Netlify), dán khóa API từ <strong>aistudio.google.com</strong> để AI phân tích ảnh & trò chuyện hoạt động 100%.</p>
+                    <div class="flex gap-1.5">
+                        <input type="password" id="customGeminiKeyInput" placeholder="AIzaSy..." class="flex-1 px-2.5 py-2 bg-white border border-indigo-200 rounded-xl text-xs font-mono">
+                        <button onclick="saveCustomGeminiApiKey()" class="px-3 py-2 bg-indigo-600 text-white font-extrabold rounded-xl text-xs cursor-pointer shrink-0">Lưu Key</button>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">
+                    <div class="font-extrabold text-emerald-950">Bước 2: Thêm biểu tượng ra Màn hình chính</div>
+                    <button onclick="triggerNativeInstall()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
+                        <span>📲</span> Cài Đặt Lên Màn Hình Chính Ngay
+                    </button>
+                    <div class="text-[10px] text-emerald-900 space-y-0.5 pt-1">
+                        <div><strong>• Android (Chrome):</strong> Mở link web → Bấm dấu <strong>⋮</strong> góc trên → <strong>Thêm vào Màn hình chính</strong>.</div>
+                        <div><strong>• iPhone (Safari):</strong> Mở link web → Bấm nút <strong>Chia sẻ (↑)</strong> → <strong>Thêm vào MH chính</strong>.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ================= KHỞI TẠO DỮ LIỆU & BIẾN TOÀN CỤC =================
+        let apiKey = localStorage.getItem("DATCONS_CUSTOM_GEMINI_KEY") || "";
+        let isAdmin = false;
+        let adminPin = "1234";
+        let currentSiteImageBase64 = "";
+        let currentMatImageBase64 = "";
+        let latestGeneratedReport = null;
+
+        const defaultState = {
+            activeProjectId: "proj_1",
+            projects: [
+                {
+                    id: "proj_1",
+                    status: "ACTIVE",
+                    name: "Biệt Thự Vườn & Hạ Tầng Nam Đà",
+                    contractNo: "HĐ-2026/DATCONS-01",
+                    client: "Công ty CP Đầu Tư Tây Nguyên",
+                    startDate: "2026-11-20",
+                    duration: 150,
+                    scope: "- Đổ bê tông dầm sàn M300: 1.850.000 đ/m³\n- Xây tường gạch ống dày 200: 420.000 đ/m²\n- Gia công lắp dựng cốt thép: 22.500.000 đ/tấn",
+                    logs: [
+                        {
+                            id: 101,
+                            date: "2026-12-15",
+                            dayNum: 26,
+                            workDesc: "Thi công lắp dựng cốt thép dầm sàn tầng 2 trục A-D, nghiệm thu nội bộ thép sàn.",
+                            volume: "3.2 tấn thép D16-D20",
+                            value: 72000000,
+                            nextPrep: "Chuẩn bị ván khuôn thành dầm, đặt bê tông thương phẩm M300 và kiểm tra máy đầm dùi."
+                        }
+                    ],
+                    materials: [
+                        { id: 201, date: "2026-12-15", type: "IN", name: "Thép cây D16 Hòa Phát", qty: 80, unit: "cây", note: "Xe 47C-568.12 - Thép Tây Nguyên" },
+                        { id: 202, date: "2026-12-16", type: "IN", name: "Cát vàng bê tông", qty: 18, unit: "m3", note: "Bãi cát Sêrêpốk - 2 xe ben" },
+                        { id: 203, date: "2026-12-16", type: "OUT", name: "Thép cây D16 Hòa Phát", qty: 35, unit: "cây", note: "Đội sắt Anh Hùng - Dầm tầng 2" }
+                    ],
+                    workers: [
+                        { id: 301, name: "Nguyễn Văn Hùng", role: "Thợ chính", rate: 450000, allowance: 200000, advance: 500000, records: { "2026-12-16": 1.0, "2026-12-15": 1.5, "2026-12-14": 1.0, "2026-12-13": 1.0 } },
+                        { id: 302, name: "Trần Minh Tuấn", role: "Thợ xây", rate: 400000, allowance: 0, advance: 300000, records: { "2026-12-16": 1.0, "2026-12-15": 1.0, "2026-12-14": 1.0, "2026-12-13": 1.0 } },
+                        { id: 303, name: "Lê Thị Lan", role: "Phụ hồ", rate: 320000, allowance: 0, advance: 0, records: { "2026-12-16": 0.5, "2026-12-15": 1.0, "2026-12-14": 1.0 } }
+                    ],
+                    teams: [
+                        { id: 401, name: "Đội Cốp Pha Anh Bảy", main: 6, helper: 3 },
+                        { id: 402, name: "Đội Sắt Thép Minh Phát", main: 5, helper: 2 }
+                    ],
+                    finance: [
+                        { id: 501, date: "2026-12-12", type: "IN", amount: 150000000, note: "Chủ đầu tư tạm ứng đợt 2" },
+                        { id: 502, date: "2026-12-16", type: "OUT", amount: 12500000, note: "Tạm ứng tiền ăn & sinh hoạt đội cốp pha" },
+                        { id: 503, date: "2026-12-16", type: "OUT", amount: 1850000, note: "Mua dây kẽm buộc, đinh, đá cắt sắt" }
+                    ]
+                },
+                {
+                    id: "proj_2",
+                    status: "ACTIVE",
+                    name: "Nhà Xưởng Kho Nông Sản Đắk Mil",
+                    contractNo: "HĐ-2026/DATCONS-02",
+                    client: "HTX Nông Nghiệp Xanh",
+                    startDate: "2026-12-01",
+                    duration: 120,
+                    scope: "- San lấp mặt bằng đầm chặt K95: 145.000 đ/m³\n- Móng đơn BTCT M250: 1.750.000 đ/m³",
+                    logs: [],
+                    materials: [],
+                    workers: [],
+                    teams: [],
+                    finance: []
+                }
+            ]
+        };
+
+        let appState = JSON.parse(localStorage.getItem("DATCONS_DAILY_STATE_V1")) || defaultState;
+
+        function saveState() {
+            localStorage.setItem("DATCONS_DAILY_STATE_V1", JSON.stringify(appState));
+        }
+
+        function getActiveProject() {
+            if (!appState.projects || appState.projects.length === 0) return null;
+            return appState.projects.find(p => p.id === appState.activeProjectId) || appState.projects[0];
+        }
+
+        function formatMoney(num) {
+            return Math.round(Number(num) || 0).toLocaleString("vi-VN") + " đ";
+        }
+
+        function getTodayStr() {
+            return new Date().toISOString().split("T")[0];
+        }
+
+        function getSatToFriRange() {
+            const now = new Date();
+            const day = now.getDay();
+            const diffToFri = (5 - day + 7) % 7;
+            const fri = new Date(now);
+            fri.setDate(now.getDate() + diffToFri);
+            const sat = new Date(fri);
+            sat.setDate(fri.getDate() - 6);
+            const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const dayNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+            const daysList = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(sat);
+                d.setDate(sat.getDate() + i);
+                daysList.push({
+                    dateStr: d.toISOString().split("T")[0],
+                    shortLabel: `${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
+                    dayShort: dayNames[d.getDay()],
+                    dayNum: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+                });
+            }
+            return {
+                label: `${fmt(sat)} (T7) → ${fmt(fri)} (T6)`,
+                startStr: sat.toISOString().split("T")[0],
+                endStr: fri.toISOString().split("T")[0],
+                isFriday: day === 5,
+                daysList
+            };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMessage").textContent = msg;
+            toast.classList.remove("-translate-y-10", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("-translate-y-10", "opacity-0");
+            }, 2800);
+        }
+
+        function copyTextSafe(text, successMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg || "Đã sao chép vào bộ nhớ tạm!");
+            } catch (e) {
+                showToast("Không thể sao chép tự động.");
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ================= ĐIỀU HƯỚNG TAB =================
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab-pane").forEach(el => el.classList.add("hidden"));
+            const target = document.getElementById("tab-" + tabName);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold cursor-pointer";
+            });
+            const activeBtn = document.getElementById("nav-" + tabName);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-600 bg-amber-50 font-extrabold cursor-pointer";
+            }
+            refreshAllUI();
+        }
+
+        // ================= QUẢN LÝ NHIỀU DỰ ÁN & TÌM KIẾM =================
+        let projectStatusFilter = "ALL";
+
+        function openProjectManagerModal() {
+            document.getElementById("projectSearchInput").value = "";
+            renderProjectManagerList();
+            document.getElementById("projectManagerModal").classList.remove("hidden");
+        }
+
+        function closeProjectManagerModal() {
+            document.getElementById("projectManagerModal").classList.add("hidden");
+        }
+
+        function setProjectFilter(status) {
+            projectStatusFilter = status;
+            ["ALL", "ACTIVE", "DONE"].forEach(st => {
+                const btn = document.getElementById("pFilter-" + st);
+                if (btn) {
+                    btn.className = st === status
+                        ? "py-1.5 rounded-lg bg-white text-slate-900 shadow-xs cursor-pointer"
+                        : "py-1.5 rounded-lg text-slate-600 cursor-pointer";
+                }
+            });
+            renderProjectManagerList();
+        }
+
+        function renderProjectManagerList() {
+            const listEl = document.getElementById("projectManagerList");
+            const query = (document.getElementById("projectSearchInput").value || "").toLowerCase().trim();
+            const filtered = appState.projects.filter(p => {
+                const st = p.status || "ACTIVE";
+                if (projectStatusFilter !== "ALL" && st !== projectStatusFilter) return false;
+                if (!query) return true;
+                return (
+                    (p.name || "").toLowerCase().includes(query) ||
+                    (p.contractNo || "").toLowerCase().includes(query) ||
+                    (p.client || "").toLowerCase().includes(query)
+                );
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-400">Danh sách dự án đang trống. Hãy nhấn "+ Khởi tạo dự án mới".</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const isSelected = p.id === appState.activeProjectId;
+                const isDone = (p.status || "ACTIVE") === "DONE";
+                const cumVal = (p.logs || []).reduce((s, l) => s + (l.value || 0), 0);
+                const start = new Date(p.startDate);
+                const dayNum = Math.max(1, Math.floor((new Date() - start) / (1000 * 60 * 60 * 24)) + 1);
+
+                return `
+                    <div class="p-3 rounded-2xl border transition ${isSelected ? 'bg-amber-50/70 border-amber-400 shadow-xs' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div onclick="switchProject('${p.id}'); closeProjectManagerModal();" class="flex-1 min-w-0 cursor-pointer">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${isSelected ? `<span class="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-black rounded text-[9px]">ĐANG CHỌN</span>` : ""}
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800'}">
+                                        ${isDone ? 'Hoàn thành' : `Ngày ${dayNum}/${p.duration}`}
+                                    </span>
+                                    <span class="text-[10px] font-bold text-slate-500">${p.contractNo}</span>
+                                </div>
+                                <div class="font-extrabold text-slate-900 text-xs mt-1 leading-snug">${p.name}</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5 truncate">CĐT: ${p.client}</div>
+                                <div class="text-[10px] font-bold text-emerald-700 mt-1">Sản lượng lũy kế: ${formatMoney(cumVal)} • ${p.logs?.length || 0} nhật ký</div>
+                            </div>
+                            ${isAdmin ? `
+                                <div class="flex flex-col gap-1 shrink-0">
+                                    <button onclick="toggleProjectStatus('${p.id}')" class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10px] font-bold text-slate-700 cursor-pointer">
+                                        ${isDone ? 'Mở lại' : 'Hoàn thành'}
+                                    </button>
+                                    <button onclick="deleteProjectById('${p.id}')" class="px-2 py-1 bg-rose-50 border border-rose-200 rounded-lg text-[10px] font-bold text-rose-600 cursor-pointer">Xóa</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function toggleProjectStatus(projId) {
+            if (!isAdmin) return;
+            const p = appState.projects.find(x => x.id === projId);
+            if (!p) return;
+            p.status = (p.status || "ACTIVE") === "DONE" ? "ACTIVE" : "DONE";
+            saveState();
+            renderProjectManagerList();
+            refreshAllUI();
+            showToast("Admin đã cập nhật trạng thái dự án!");
+        }
+
+        function deleteProjectById(projId) {
+            if (!isAdmin) return;
+            appState.projects = appState.projects.filter(x => x.id !== projId);
+            if (appState.projects.length === 0) {
+                appState.activeProjectId = null;
+                saveState();
+                closeProjectManagerModal();
+                refreshAllUI();
+                openNewProjectModal();
+                showToast("Đã xóa sạch dự án mẫu. Hãy khởi tạo dự án mới của bạn!");
+                return;
+            }
+            if (appState.activeProjectId === projId) {
+                appState.activeProjectId = appState.projects[0].id;
+            }
+            saveState();
+            renderProjectManagerList();
+            refreshAllUI();
+            showToast("Admin đã xóa dự án khỏi danh sách.");
+        }
+
+        function switchProject(projId) {
+            appState.activeProjectId = projId;
+            saveState();
+            refreshAllUI();
+            const proj = getActiveProject();
+            if (proj) showToast("Đã chuyển sang dự án: " + proj.name);
+        }
+
+        function openNewProjectModal() {
+            document.getElementById("newProjName").value = "";
+            document.getElementById("newProjContract").value = "";
+            document.getElementById("newProjClient").value = "";
+            document.getElementById("newProjScope").value = "";
+            document.getElementById("newProjStart").value = getTodayStr();
+            document.getElementById("newProjDays").value = "120";
+            document.getElementById("newProjectModal").classList.remove("hidden");
+        }
+        function closeNewProjectModal() {
+            document.getElementById("newProjectModal").classList.add("hidden");
+        }
+        function cloneCurrentProjectToForm() {
+            const cur = getActiveProject();
+            if (!cur) return;
+            document.getElementById("newProjClient").value = cur.client || "";
+            document.getElementById("newProjScope").value = cur.scope || "";
+            document.getElementById("newProjDays").value = cur.duration || 120;
+            showToast("Đã sao chép mẫu đơn giá từ dự án hiện tại!");
+        }
+        function createNewProject() {
+            const name = document.getElementById("newProjName").value.trim();
+            if (!name) {
+                showToast("Vui lòng nhập tên công trình!");
+                return;
+            }
+            const scopeVal = document.getElementById("newProjScope").value.trim();
+            const newProj = {
+                id: "proj_" + Date.now(),
+                name,
+                status: "ACTIVE",
+                contractNo: document.getElementById("newProjContract").value.trim() || `HĐ-${appState.projects.length + 1}/2026`,
+                client: document.getElementById("newProjClient").value.trim() || "Chủ đầu tư",
+                startDate: document.getElementById("newProjStart").value || getTodayStr(),
+                duration: parseInt(document.getElementById("newProjDays").value) || 120,
+                scope: scopeVal || "- Thi công phần thô & hoàn thiện theo hợp đồng",
+                logs: [],
+                materials: [],
+                workers: [],
+                teams: [],
+                finance: []
+            };
+            appState.projects.unshift(newProj);
+            appState.activeProjectId = newProj.id;
+            saveState();
+            closeNewProjectModal();
+            refreshAllUI();
+            showToast("Đã khởi tạo dự án mới thành công!");
+        }
+
+        // ================= PHÂN QUYỀN ADMIN =================
+        function openRoleModal() {
+            document.getElementById("roleModal").classList.remove("hidden");
+            document.getElementById("adminUnlockForm").classList.toggle("hidden", isAdmin);
+            document.getElementById("adminActiveBox").classList.toggle("hidden", !isAdmin);
+        }
+        function closeRoleModal() {
+            document.getElementById("roleModal").classList.add("hidden");
+        }
+        function verifyAdminPin() {
+            const val = document.getElementById("adminPinInput").value.trim();
+            if (val === adminPin) {
+                isAdmin = true;
+                document.getElementById("adminPinInput").value = "";
+                closeRoleModal();
+                refreshAllUI();
+                showToast("Đã mở khóa toàn quyền ADMIN!");
+            } else {
+                showToast("Sai mã PIN Admin! (Mặc định: 1234)");
+            }
+        }
+        function lockAdminRole() {
+            isAdmin = false;
+            closeRoleModal();
+            refreshAllUI();
+            showToast("Đã khóa lại về chế độ Nhân viên.");
+        }
+
+        // ================= CHỤP ẢNH HIỆN TRƯỜNG & AI NHẬT KÝ =================
+        function handleSiteImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentSiteImageBase64 = e.target.result;
+                const img = document.getElementById("sitePhotoImg");
+                img.src = currentSiteImageBase64;
+                img.classList.remove("hidden");
+                document.getElementById("sitePhotoPlaceholder").classList.add("hidden");
+                showToast("Đã tải ảnh hiện trường! Nhấn Phân Tích Ảnh AI.");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadSampleSiteImage() {
+            const canvas = document.createElement("canvas");
+            canvas.width = 640;
+            canvas.height = 360;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(0, 0, 640, 360);
+            ctx.fillStyle = "#f59e0b";
+            for (let i = 40; i < 600; i += 45) {
+                ctx.fillRect(i, 60, 6, 240);
+            }
+            for (let j = 80; j < 300; j += 45) {
+                ctx.fillRect(30, j, 580, 6);
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 20px sans-serif";
+            ctx.fillText("HIỆN TRƯỜNG: LẮP DỰNG CỐT THÉP SÀN TẦNG 2", 45, 335);
+
+            currentSiteImageBase64 = canvas.toDataURL("image/jpeg", 0.85);
+            const img = document.getElementById("sitePhotoImg");
+            img.src = currentSiteImageBase64;
+            img.classList.remove("hidden");
+            document.getElementById("sitePhotoPlaceholder").classList.add("hidden");
+            document.getElementById("siteFieldNotes").value = "Thời tiết nắng ráo. Tổ sắt 7 người đang buộc thép dầm sàn tầng 2.";
+            showToast("Đã nạp ảnh mẫu hiện trường!");
+        }
+
+        async function fetchWithBackoff(url, options, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                } catch (e) {}
+                await new Promise(r => setTimeout(r, 800 * Math.pow(2, i)));
+            }
+            throw new Error("API unavailable");
+        }
+
+        async function analyzeSiteWork() {
+            const proj = getActiveProject();
+            if (!proj) {
+                openNewProjectModal();
+                return;
+            }
+            const notes = document.getElementById("siteFieldNotes").value.trim();
+            const btn = document.getElementById("btnAnalyzeSite");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin">⏳</span> AI đang phân tích hình ảnh & đối chiếu hợp đồng...`;
+
+            const start = new Date(proj.startDate);
+            const now = new Date();
+            const dayNum = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
+
+            let resultData = null;
+            const effectiveKey = getEffectiveGeminiKey();
+
+            try {
+                if (effectiveKey && currentSiteImageBase64.startsWith("data:image")) {
+                    const base64Data = currentSiteImageBase64.split(",")[1];
+                    const prompt = `Bạn là kỹ sư giám sát công trình xây dựng của DATCONS. Hãy phân tích ảnh chụp hiện trường kết hợp dữ liệu dự án:
+- Dự án: ${proj.name} (${proj.contractNo})
+- Ngày thi công thứ: ${dayNum}/${proj.duration}
+- Hạng mục & đơn giá HĐ: ${proj.scope}
+- Ghi chú kỹ sư: ${notes || "Không có"}
+Trả về JSON chuẩn với 4 trường:
+1. "workDesc": mô tả chi tiết công việc đang thi công trong ảnh để ghi vào nhật ký công trình.
+2. "volume": khối lượng ước tính thực hiện trong ngày.
+3. "value": thành tiền sản lượng ước tính (số nguyên VNĐ).
+4. "nextPrep": danh sách công việc, vật tư, máy móc cần chuẩn bị cho ngày mai theo tiến độ hợp đồng.`;
+
+                    const res = await fetchWithBackoff(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{
+                                role: "user",
+                                parts: [
+                                    { text: prompt },
+                                    { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                                ]
+                            }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+                    const json = await res.json();
+                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) resultData = JSON.parse(text);
+                }
+            } catch (e) {}
+
+            if (!resultData) {
+                resultData = {
+                    workDesc: `Ngày thi công thứ ${dayNum}: Triển khai gia công, lắp dựng cốt thép dầm sàn và kiểm tra cao độ cốp pha theo bản vẽ thiết kế. ${notes ? "Ghi nhận hiện trường: " + notes : "Đảm bảo an toàn lao động và vệ sinh công trường."}`,
+                    volume: "2.8 tấn cốt thép & 85 m² ván khuôn",
+                    value: 63000000,
+                    nextPrep: "1. Nghiệm thu nội bộ thép & cốp pha trước khi mời Tư vấn giám sát.\n2. Đặt lịch xe bê tông thương phẩm M300 và kiểm tra máy đầm dùi, bạt che.\n3. Tập kết thêm con kê bê tông và thép chờ cột tầng trên."
+                };
+            }
+
+            latestGeneratedReport = {
+                id: Date.now(),
+                date: getTodayStr(),
+                dayNum,
+                workDesc: resultData.workDesc,
+                volume: resultData.volume,
+                value: Number(resultData.value) || 0,
+                nextPrep: resultData.nextPrep
+            };
+
+            document.getElementById("aiReportDate").textContent = `${latestGeneratedReport.date} (Ngày ${dayNum})`;
+            document.getElementById("aiWorkDesc").textContent = latestGeneratedReport.workDesc;
+            document.getElementById("aiWorkVolume").textContent = latestGeneratedReport.volume;
+            document.getElementById("aiWorkValue").textContent = formatMoney(latestGeneratedReport.value);
+            document.getElementById("aiNextPrep").innerText = latestGeneratedReport.nextPrep;
+            document.getElementById("aiReportResultBox").classList.remove("hidden");
+
+            btn.disabled = false;
+            btn.innerHTML = `<span>✨</span> Phân Tích Ảnh & Xuất Nhật Ký Ngày AI`;
+            showToast("AI đã xuất xong báo cáo nhật ký ngày!");
+        }
+
+        function saveCurrentLogEntry() {
+            if (!latestGeneratedReport) return;
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.logs.unshift({ ...latestGeneratedReport });
+            saveState();
+            refreshAllUI();
+            showToast("Đã lưu báo cáo vào Sổ Nhật Ký (Đã khóa chỉnh sửa)!");
+        }
+
+        function copyLatestReport() {
+            if (!latestGeneratedReport) return;
+            const proj = getActiveProject();
+            if (!proj) return;
+            const txt = `BÁO CÁO NHẬT KÝ CÔNG TRÌNH - DATCONS DAILY
+Dự án: ${proj.name} (${proj.contractNo})
+Ngày: ${latestGeneratedReport.date} (Ngày thi công thứ ${latestGeneratedReport.dayNum}/${proj.duration})
+1. Công tác thi công: ${latestGeneratedReport.workDesc}
+2. Sản lượng ngày: ${latestGeneratedReport.volume} (~${formatMoney(latestGeneratedReport.value)})
+3. Chuẩn bị sắp tới:
+${latestGeneratedReport.nextPrep}`;
+            copyTextSafe(txt, "Đã sao chép báo cáo nhật ký gửi Chủ đầu tư!");
+        }
+
+        // ================= NHẬN VẬT TƯ & AI KIỂM ĐẾM SỐ LƯỢNG / M3 =================
+        function handleMaterialImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentMatImageBase64 = e.target.result;
+                openMaterialModalWithAnalysis(currentMatImageBase64, false);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadSampleMaterialImage() {
+            const canvas = document.createElement("canvas");
+            canvas.width = 500;
+            canvas.height = 300;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, 500, 300);
+            ctx.fillStyle = "#f59e0b";
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 10; col++) {
+                    ctx.beginPath();
+                    ctx.arc(110 + col * 28, 70 + row * 22, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 16px sans-serif";
+            ctx.fillText("BÓ THÉP CÂY D16 (8 HÀNG x 10 CÂY = 80 CÂY)", 70, 275);
+            currentMatImageBase64 = canvas.toDataURL("image/jpeg", 0.85);
+            openMaterialModalWithAnalysis(currentMatImageBase64, true);
+        }
+
+        async function openMaterialModalWithAnalysis(imgSrc, isSample) {
+            document.getElementById("matModalImg").src = imgSrc;
+            document.getElementById("materialReceiveModal").classList.remove("hidden");
+            const scanEl = document.getElementById("matAiScanning");
+            const badgeEl = document.getElementById("matAiBadge");
+            const analysisBox = document.getElementById("matAiAnalysisBox");
+            scanEl.classList.remove("hidden");
+            badgeEl.classList.add("hidden");
+            analysisBox.classList.add("hidden");
+
+            let aiMat = null;
+            const effectiveKey = getEffectiveGeminiKey();
+            try {
+                if (effectiveKey && !isSample) {
+                    const base64Data = imgSrc.split(",")[1];
+                    const prompt = `Phân tích hình ảnh vật tư xây dựng nhận tại công trường.
+Quy tắc bắt buộc:
+- Với thép xây dựng, thép hình, đá chẻ, gạch, xi măng, thiết bị điện nước: CHỈ ĐẾM SỐ LƯỢNG (cây, bó, viên, bao, cái, cuộn), KHÔNG quy đổi ra kg/tấn.
+- Với đá 1x2, đá 4x6, cát, đất, vật liệu san lấp: Ước tính thể tích theo MÉT KHỐI (m3).
+Trả về JSON: {"materialName": "...", "quantity": số, "unit": "cây|bó|bao|viên|cái|cuộn|m3", "countSummary": "...", "explanation": "..."}`;
+
+                    const res = await fetchWithBackoff(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{
+                                role: "user",
+                                parts: [
+                                    { text: prompt },
+                                    { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                                ]
+                            }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+                    const json = await res.json();
+                    const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (raw) aiMat = JSON.parse(raw);
+                }
+            } catch (e) {}
+
+            if (!aiMat) {
+                aiMat = {
+                    materialName: "Thép cây vằn D16 Hòa Phát",
+                    quantity: 80,
+                    unit: "cây",
+                    countSummary: "Đếm được: 80 cây",
+                    explanation: "AI nhận diện 1 bó thép gồm 8 hàng × 10 đầu thanh = 80 cây (Giữ nguyên đơn vị số lượng cây theo quy định)."
+                };
+            }
+
+            setTimeout(() => {
+                scanEl.classList.add("hidden");
+                badgeEl.classList.remove("hidden");
+                analysisBox.classList.remove("hidden");
+                document.getElementById("matInName").value = aiMat.materialName;
+                document.getElementById("matInQty").value = aiMat.quantity;
+                document.getElementById("matInUnit").value = aiMat.unit;
+                document.getElementById("matAiCountBadge").textContent = aiMat.countSummary;
+                document.getElementById("matAiExplanation").textContent = aiMat.explanation;
+            }, 600);
+        }
+
+        function closeMaterialModal() {
+            document.getElementById("materialReceiveModal").classList.add("hidden");
+        }
+
+        function confirmSaveMaterialIn() {
+            const name = document.getElementById("matInName").value.trim();
+            const qty = parseFloat(document.getElementById("matInQty").value);
+            const unit = document.getElementById("matInUnit").value;
+            const supplier = document.getElementById("matInSupplier").value.trim();
+
+            if (!name || isNaN(qty) || qty <= 0) {
+                showToast("Vui lòng nhập tên vật tư và số lượng hợp lệ!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.materials.unshift({
+                id: Date.now(),
+                date: getTodayStr(),
+                type: "IN",
+                name,
+                qty,
+                unit,
+                note: supplier || "Nhập kho hiện trường"
+            });
+            saveState();
+            closeMaterialModal();
+            refreshAllUI();
+            showToast(`Đã lưu nhập kho: ${qty} ${unit} ${name}!`);
+        }
+
+        function recordMaterialOut() {
+            const name = document.getElementById("matOutName").value.trim();
+            const qty = parseFloat(document.getElementById("matOutQty").value);
+            const unit = document.getElementById("matOutUnit").value;
+            const note = document.getElementById("matOutNote").value.trim();
+            if (!name || isNaN(qty) || qty <= 0) {
+                showToast("Vui lòng nhập đầy đủ vật tư & số lượng xuất!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.materials.unshift({
+                id: Date.now(),
+                date: getTodayStr(),
+                type: "OUT",
+                name,
+                qty,
+                unit,
+                note: note || "Xuất thi công trong ngày"
+            });
+            document.getElementById("matOutName").value = "";
+            document.getElementById("matOutQty").value = "";
+            document.getElementById("matOutNote").value = "";
+            saveState();
+            refreshAllUI();
+            showToast(`Đã ghi nhận xuất ${qty} ${unit} ${name}!`);
+        }
+
+        function deleteMaterialTx(id) {
+            if (!isAdmin) {
+                showToast("🔒 Chỉ Admin mới có quyền xóa phiếu đã lưu!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.materials = proj.materials.filter(m => m.id !== id);
+            saveState();
+            refreshAllUI();
+            showToast("Admin đã xóa phiếu vật tư.");
+        }
+
+        function exportWeeklyMaterialReport() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const range = getSatToFriRange();
+            const summary = {};
+            proj.materials.forEach(m => {
+                const key = `${m.name} (${m.unit})`;
+                if (!summary[key]) summary[key] = { inQty: 0, outQty: 0 };
+                if (m.type === "IN") summary[key].inQty += m.qty;
+                else summary[key].outQty += m.qty;
+            });
+
+            let text = `BÁO CÁO NHẬP - XUẤT - TỒN KHO TUẦN (T7 → T6)\nDự án: ${proj.name}\nKỳ báo cáo: ${range.label}\n----------------------------------\n`;
+            Object.entries(summary).forEach(([k, v], i) => {
+                text += `${i + 1}. ${k}: Nhập ${v.inQty} | Xuất ${v.outQty} | Tồn ${v.inQty - v.outQty}\n`;
+            });
+            copyTextSafe(text, "Đã xuất báo cáo kho tuần (T7 → T6) vào bộ nhớ tạm!");
+        }
+
+        // ================= CHẤM CÔNG & BẢNG LƯƠNG CÔNG NHẬT (T7 -> T6) =================
+        function switchLaborSubTab(sub) {
+            ["daily", "teams", "weekly"].forEach(s => {
+                document.getElementById("laborSub-" + s).classList.toggle("hidden", s !== sub);
+                const btn = document.getElementById("subBtn-" + s);
+                btn.className = s === sub
+                    ? "py-1.5 rounded-lg bg-white text-slate-900 shadow-xs cursor-pointer"
+                    : "py-1.5 rounded-lg text-slate-600 cursor-pointer";
+            });
+            renderLaborUI();
+        }
+
+        function cycleWorkerDayAttendance(workerId, dateStr) {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const worker = proj.workers.find(w => w.id === workerId);
+            if (!worker) return;
+            if (!worker.records) worker.records = {};
+            const steps = [0, 0.5, 1.0, 1.5, 2.0];
+            const cur = worker.records[dateStr] || 0;
+            const nextVal = steps[(steps.indexOf(cur) + 1) % steps.length];
+            worker.records[dateStr] = nextVal;
+            saveState();
+            renderLaborUI();
+        }
+
+        function updateWorkerPayrollField(workerId, field, value) {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const worker = proj.workers.find(w => w.id === workerId);
+            if (!worker) return;
+            worker[field] = parseFloat(value) || 0;
+            saveState();
+            renderLaborUI();
+        }
+
+        function deleteDailyWorker(workerId) {
+            if (!isAdmin) {
+                showToast("🔒 Chỉ Admin mới có quyền xóa nhân sự!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.workers = proj.workers.filter(w => w.id !== workerId);
+            saveState();
+            renderLaborUI();
+            showToast("Admin đã xóa nhân sự khỏi bảng lương.");
+        }
+
+        function addDailyWorker() {
+            const name = document.getElementById("newWorkerName").value.trim();
+            const role = document.getElementById("newWorkerRole").value.trim() || "Công nhật";
+            const rate = parseFloat(document.getElementById("newWorkerRate").value) || 400000;
+            if (!name) {
+                showToast("Vui lòng nhập họ tên công nhân!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.workers.push({
+                id: Date.now(),
+                name,
+                role,
+                rate,
+                allowance: 0,
+                advance: 0,
+                records: { [getTodayStr()]: 1.0 }
+            });
+            document.getElementById("newWorkerName").value = "";
+            document.getElementById("newWorkerRole").value = "";
+            saveState();
+            renderLaborUI();
+            showToast("Đã thêm nhân sự vào Bảng lương công nhật!");
+        }
+
+        function addContractorTeam() {
+            const name = document.getElementById("newTeamName").value.trim();
+            const main = parseInt(document.getElementById("newTeamMain").value) || 0;
+            const helper = parseInt(document.getElementById("newTeamHelper").value) || 0;
+            if (!name) return;
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.teams.push({ id: Date.now(), name, main, helper });
+            document.getElementById("newTeamName").value = "";
+            document.getElementById("newTeamMain").value = "";
+            document.getElementById("newTeamHelper").value = "";
+            saveState();
+            renderLaborUI();
+            showToast("Đã cập nhật đội khoán!");
+        }
+
+        function syncLaborToDiary() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const today = getTodayStr();
+            const dailyCount = proj.workers.filter(w => (w.records?.[today] || 0) > 0).length;
+            const teamMain = proj.teams.reduce((s, t) => s + t.main, 0);
+            const teamHelper = proj.teams.reduce((s, t) => s + t.helper, 0);
+            const noteEl = document.getElementById("siteFieldNotes");
+            const addition = `Nhân lực ngày ${today}: ${dailyCount} công nhật, các đội khoán ${teamMain} thợ chính + ${teamHelper} thợ phụ.`;
+            noteEl.value = noteEl.value ? noteEl.value + " | " + addition : addition;
+            switchTab("capture");
+            showToast("Đã đồng bộ quân số sang Nhật ký AI!");
+        }
+
+        function downloadPayrollExcelCSV() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const range = getSatToFriRange();
+            const dayHeaders = range.daysList.map(d => `${d.dayShort} (${d.dayNum})`);
+
+            let rows = [
+                ["CÔNG TY XÂY DỰNG DATCONS"],
+                [`BẢNG CHẤM CÔNG & THANH TOÁN LƯƠNG CÔNG NHẬT (KỲ LƯƠNG: ${range.label})`],
+                [`Công trình: ${proj.name} - Hợp đồng: ${proj.contractNo}`],
+                [],
+                ["STT", "Họ và tên", "Chức vụ", ...dayHeaders, "Tổng công", "Đơn giá/ngày", "Thành tiền", "Phụ cấp", "Tạm ứng", "Thực lĩnh", "Ký nhận"]
+            ];
+
+            let grandTotalNet = 0;
+            proj.workers.forEach((w, idx) => {
+                const dayVals = range.daysList.map(d => w.records?.[d.dateStr] || 0);
+                const totalDays = dayVals.reduce((a, b) => a + b, 0);
+                const gross = totalDays * (w.rate || 0);
+                const allowance = Number(w.allowance) || 0;
+                const advance = Number(w.advance) || 0;
+                const net = gross + allowance - advance;
+                grandTotalNet += net;
+
+                rows.push([
+                    idx + 1,
+                    w.name,
+                    w.role || "Công nhật",
+                    ...dayVals,
+                    totalDays,
+                    w.rate || 0,
+                    gross,
+                    allowance,
+                    advance,
+                    net,
+                    ""
+                ]);
+            });
+
+            rows.push([]);
+            rows.push(["", "TỔNG CỘNG THỰC LĨNH KỲ NÀY", "", "", "", "", "", "", "", "", "", "", "", "", "", grandTotalNet, ""]);
+
+            const csvContent = "\uFEFF" + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Bang_Luong_Cong_Nhat_${proj.name.replace(/\s+/g, "_")}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Đã tải file Excel Bảng lương công nhật (.csv)!");
+        }
+
+        function exportWeeklyLaborReport() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const range = getSatToFriRange();
+            let text = `BẢNG LƯƠNG CÔNG NHẬT TUẦN (T7 → T6) - DATCONS DAILY\nDự án: ${proj.name}\nKỳ lương: ${range.label}\n----------------------------------\n`;
+            let sumNet = 0;
+            proj.workers.forEach((w, i) => {
+                const totalDays = range.daysList.reduce((sum, d) => sum + (w.records?.[d.dateStr] || 0), 0);
+                const gross = totalDays * w.rate;
+                const net = gross + (Number(w.allowance) || 0) - (Number(w.advance) || 0);
+                sumNet += net;
+                text += `${i + 1}. ${w.name} (${w.role || 'Công nhật'}): ${totalDays} công × ${formatMoney(w.rate)} | PC: ${formatMoney(w.allowance || 0)} | Ứng: ${formatMoney(w.advance || 0)} => Thực lĩnh: ${formatMoney(net)}\n`;
+            });
+            text += `----------------------------------\nTỔNG THỰC LĨNH: ${formatMoney(sumNet)}`;
+            copyTextSafe(text, "Đã sao chép Bảng lương công nhật gửi Kế toán!");
+        }
+
+        // ================= THU - CHI DỰ ÁN =================
+        function addFinanceRecord() {
+            const type = document.getElementById("finType").value;
+            const date = document.getElementById("finDate").value || getTodayStr();
+            const amount = parseFloat(document.getElementById("finAmount").value);
+            const note = document.getElementById("finNote").value.trim();
+            if (isNaN(amount) || amount <= 0 || !note) {
+                showToast("Vui lòng nhập số tiền và nội dung Thu/Chi!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.finance.unshift({ id: Date.now(), date, type, amount, note });
+            document.getElementById("finAmount").value = "";
+            document.getElementById("finNote").value = "";
+            saveState();
+            refreshAllUI();
+            showToast("Đã lưu giao dịch Thu/Chi!");
+        }
+
+        function deleteFinanceRecord(id) {
+            if (!isAdmin) {
+                showToast("🔒 Chỉ Admin mới có quyền xóa giao dịch đã lưu!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.finance = proj.finance.filter(f => f.id !== id);
+            saveState();
+            refreshAllUI();
+            showToast("Admin đã xóa giao dịch.");
+        }
+
+        function syncExpenseToDiary() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const today = getTodayStr();
+            const todayOut = proj.finance.filter(f => f.date === today && f.type === "OUT").reduce((s, f) => s + f.amount, 0);
+            const noteEl = document.getElementById("siteFieldNotes");
+            noteEl.value = (noteEl.value ? noteEl.value + " | " : "") + `Chi phí phát sinh tại công trường hôm nay: ${formatMoney(todayOut)}.`;
+            switchTab("capture");
+            showToast("Đã đẩy chi phí ngày sang Nhật ký AI!");
+        }
+
+        function exportFinanceReport() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            let text = `SỔ QUỸ THU - CHI DỰ ÁN: ${proj.name}\n----------------------------------\n`;
+            proj.finance.forEach(f => {
+                text += `[${f.date}] ${f.type === "IN" ? "+THU" : "-CHI"}: ${formatMoney(f.amount)} (${f.note})\n`;
+            });
+            copyTextSafe(text, "Đã sao chép sổ quỹ Thu – Chi!");
+        }
+
+        // ================= HỢP ĐỒNG & SỔ NHẬT KÝ =================
+        function saveContractChanges() {
+            if (!isAdmin) {
+                showToast("🔒 Chỉ Admin mới được phép sửa thông tin Hợp đồng!");
+                openRoleModal();
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.name = document.getElementById("cfgProjectName").value.trim() || proj.name;
+            proj.contractNo = document.getElementById("cfgContractNo").value.trim();
+            proj.client = document.getElementById("cfgClientName").value.trim();
+            proj.startDate = document.getElementById("cfgStartDate").value;
+            proj.duration = parseInt(document.getElementById("cfgDuration").value) || 120;
+            proj.scope = document.getElementById("cfgScope").value;
+            saveState();
+            refreshAllUI();
+            showToast("Admin đã lưu cập nhật Hợp đồng!");
+        }
+
+        function deleteSavedLog(id) {
+            if (!isAdmin) {
+                showToast("🔒 Chỉ Admin mới có quyền xóa Nhật ký đã lưu!");
+                return;
+            }
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.logs = proj.logs.filter(l => l.id !== id);
+            saveState();
+            refreshAllUI();
+            showToast("Admin đã xóa bản ghi nhật ký.");
+        }
+
+        // ================= CÀI ĐẶT & CHIA SẺ APP ANDROID / IOS =================
+        function getEffectiveGeminiKey() {
+            return (localStorage.getItem("DATCONS_CUSTOM_GEMINI_KEY") || apiKey || "").trim();
+        }
+
+        function saveCustomGeminiApiKey() {
+            const val = (document.getElementById("customGeminiKeyInput").value || "").trim();
+            localStorage.setItem("DATCONS_CUSTOM_GEMINI_KEY", val);
+            apiKey = val;
+            showToast(val ? "Đã lưu khóa Gemini API cá nhân!" : "Đã xóa khóa API tùy chỉnh.");
+        }
+
+        function openInstallModal() {
+            const keyInp = document.getElementById("customGeminiKeyInput");
+            if (keyInp) keyInp.value = localStorage.getItem("DATCONS_CUSTOM_GEMINI_KEY") || "";
+            const fbBox = document.getElementById("fallbackHtmlBox");
+            if (fbBox) fbBox.classList.add("hidden");
+            document.getElementById("installModal").classList.remove("hidden");
+        }
+        function closeInstallModal() {
+            document.getElementById("installModal").classList.add("hidden");
+        }
+
+        function getCleanStandaloneHtml() {
+            const clone = document.documentElement.cloneNode(true);
+            const modalIds = ["installModal", "roleModal", "newProjectModal", "projectManagerModal", "materialReceiveModal"];
+            modalIds.forEach(id => {
+                const el = clone.querySelector("#" + id);
+                if (el && !el.classList.contains("hidden")) {
+                    el.classList.add("hidden");
+                }
+            });
+            const fbBox = clone.querySelector("#fallbackHtmlBox");
+            if (fbBox) fbBox.classList.add("hidden");
+            const fbTa = clone.querySelector("#fallbackHtmlTextarea");
+            if (fbTa) fbTa.textContent = "";
+            return "<!DOCTYPE html>\n" + clone.outerHTML;
+        }
+
+        function showFallbackHtmlCode(htmlContent) {
+            const fbBox = document.getElementById("fallbackHtmlBox");
+            const fbTa = document.getElementById("fallbackHtmlTextarea");
+            if (fbBox && fbTa) {
+                fbTa.value = htmlContent;
+                fbBox.classList.remove("hidden");
+                fbTa.focus();
+                fbTa.select();
+            }
+        }
+
+        window.downloadIndexHtmlFile = async function() {
+            const htmlContent = getCleanStandaloneHtml();
+            const isInIframe = window.self !== window.top;
+
+            if (isInIframe && navigator.share) {
+                try {
+                    const file = new File([htmlContent], "index.html", { type: "text/html" });
+                    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: "index.html - DATCONS DAILY",
+                            files: [file]
+                        });
+                        showToast("Hãy chọn 'Lưu vào Tệp', 'Google Drive' hoặc gửi qua Zalo!");
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+
+            try {
+                const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "index.html";
+                a.style.display = "none";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1000);
+
+                if (isInIframe) {
+                    showFallbackHtmlCode(htmlContent);
+                    copyTextSafe(htmlContent, "Đã sao chép mã HTML! Nếu máy chưa tải file, hãy dán lưu thành index.html.");
+                } else {
+                    showToast("Đã tải tệp index.html xuống máy!");
+                }
+            } catch (e) {
+                showFallbackHtmlCode(htmlContent);
+                copyTextSafe(htmlContent, "Đã sao chép mã HTML vào bộ nhớ tạm!");
+            }
+        };
+
+        window.copyFullHtmlSource = function() {
+            const htmlContent = getCleanStandaloneHtml();
+            showFallbackHtmlCode(htmlContent);
+            copyTextSafe(htmlContent, "Đã sao chép 100% mã HTML! Dán lưu thành tệp index.html.");
+        };
+
+        window.triggerNativeInstall = async function() {
+            if (window.deferredInstallPrompt) {
+                window.deferredInstallPrompt.prompt();
+                const choice = await window.deferredInstallPrompt.userChoice;
+                if (choice.outcome === "accepted") {
+                    showToast("Đang cài đặt DATCONS DAILY lên màn hình chính!");
+                    closeInstallModal();
+                }
+                window.deferredInstallPrompt = null;
+            } else {
+                showToast("Mở link web bằng Chrome (Android) hoặc Safari (iPhone) → Thêm vào Màn hình chính!");
+            }
+        };
+
+        // ================= BÁO CÁO TỔNG HỢP CUỐI NGÀY & SAO LƯU DỮ LIỆU =================
+        function exportAllInOneDailyReport() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const today = getTodayStr();
+            const todayLog = (proj.logs || []).find(l => l.date === today) || latestGeneratedReport;
+            const dailyWorkers = (proj.workers || []).filter(w => (w.records?.[today] || 0) > 0);
+            const teamMain = (proj.teams || []).reduce((s, t) => s + (t.main || 0), 0);
+            const teamHelper = (proj.teams || []).reduce((s, t) => s + (t.helper || 0), 0);
+            const todayMats = (proj.materials || []).filter(m => m.date === today);
+            const todayFin = (proj.finance || []).filter(f => f.date === today);
+
+            let report = `📋 BÁO CÁO TỔNG HỢP CÔNG TRƯỜNG NGÀY ${today}\n`;
+            report += `Công trình: ${proj.name} (${proj.contractNo})\n`;
+            report += `====================================\n`;
+            report += `1. TIẾN ĐỘ & SẢN LƯỢNG NGÀY:\n`;
+            if (todayLog) {
+                report += `- Công việc: ${todayLog.workDesc}\n`;
+                report += `- Sản lượng: ${todayLog.volume} (~${formatMoney(todayLog.value)})\n`;
+                report += `- Kế hoạch ngày mai: ${todayLog.nextPrep}\n`;
+            } else {
+                report += `- Chưa xuất nhật ký thi công ngày hôm nay.\n`;
+            }
+
+            report += `\n2. QUÂN SỐ HIỆN TRƯỜNG:\n`;
+            report += `- Công nhật đi làm: ${dailyWorkers.length} người (${dailyWorkers.map(w => `${w.name}: ${w.records[today]}c`).join(", ") || "0"})\n`;
+            report += `- Các đội khoán: ${teamMain} thợ chính + ${teamHelper} thợ phụ\n`;
+
+            report += `\n3. VẬT TƯ NHẬP / XUẤT TRONG NGÀY:\n`;
+            if (todayMats.length) {
+                todayMats.forEach(m => {
+                    report += `- [${m.type === 'IN' ? 'NHẬP' : 'XUẤT'}] ${m.name}: ${m.qty} ${m.unit} (${m.note})\n`;
+                });
+            } else {
+                report += `- Không phát sinh nhập/xuất vật tư trong ngày.\n`;
+            }
+
+            report += `\n4. THU - CHI PHÁT SINH TRONG NGÀY:\n`;
+            if (todayFin.length) {
+                todayFin.forEach(f => {
+                    report += `- [${f.type === 'IN' ? '+THU' : '-CHI'}] ${formatMoney(f.amount)}: ${f.note}\n`;
+                });
+            } else {
+                report += `- Không phát sinh thu/chi trong ngày.\n`;
+            }
+
+            copyTextSafe(report, "Đã sao chép Báo Cáo Tổng Hợp Ngày gửi Zalo!");
+        }
+
+        function downloadFullBackupJson() {
+            const payload = JSON.stringify(appState, null, 2);
+            const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `DATCONS_DAILY_Backup_${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Đã tải tệp sao lưu dữ liệu (.json)!");
+        }
+
+        function restoreFullBackupJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.projects)) {
+                        appState = parsed;
+                        saveState();
+                        refreshAllUI();
+                        showToast("Đã khôi phục toàn bộ dữ liệu dự án thành công!");
+                    } else {
+                        showToast("Tệp sao lưu không đúng định dạng DATCONS DAILY!");
+                    }
+                } catch (err) {
+                    showToast("Lỗi đọc tệp sao lưu JSON!");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // ================= TRỢ LÝ AI GEMINI ĐA NĂNG =================
+        let geminiChatHistory = [];
+        let geminiPendingImageBase64 = "";
+
+        function handleGeminiChatImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                geminiPendingImageBase64 = e.target.result;
+                document.getElementById("geminiChatImgThumb").src = geminiPendingImageBase64;
+                document.getElementById("geminiChatImagePreviewBox").classList.remove("hidden");
+                showToast("Đã đính kèm ảnh cho Gemini!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeGeminiChatImage() {
+            geminiPendingImageBase64 = "";
+            document.getElementById("geminiChatFileInput").value = "";
+            document.getElementById("geminiChatImagePreviewBox").classList.add("hidden");
+        }
+
+        function clearGeminiChat() {
+            geminiChatHistory = [];
+            removeGeminiChatImage();
+            document.getElementById("geminiChatMessages").innerHTML = `
+                <div class="flex items-start gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[11px] shrink-0 mt-0.5">✨</span>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-2.5 text-slate-700 leading-relaxed shadow-2xs">
+                        Đã làm mới cuộc trò chuyện. Bạn cần tôi hỗ trợ gì cho công trình hôm nay?
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildProjectContextForGemini() {
+            const proj = getActiveProject();
+            if (!proj) return "Chưa có dự án nào được chọn.";
+            const today = getTodayStr();
+            const totalIn = proj.finance.filter(f => f.type === "IN").reduce((s, f) => s + f.amount, 0);
+            const totalOut = proj.finance.filter(f => f.type === "OUT").reduce((s, f) => s + f.amount, 0);
+            const cumOutput = proj.logs.reduce((s, l) => s + (l.value || 0), 0);
+
+            const matStock = {};
+            proj.materials.forEach(m => {
+                const k = `${m.name} (${m.unit})`;
+                matStock[k] = (matStock[k] || 0) + (m.type === "IN" ? m.qty : -m.qty);
+            });
+
+            return `DỮ LIỆU DỰ ÁN HIỆN TẠI (Ngày ${today}):
+- Tên công trình: ${proj.name} | Số HĐ: ${proj.contractNo} | Chủ đầu tư: ${proj.client}
+- Khởi công: ${proj.startDate} | Thời hạn: ${proj.duration} ngày
+- Hạng mục & Đơn giá HĐ:\n${proj.scope}
+- Sản lượng lũy kế đã lưu: ${formatMoney(cumOutput)} (${proj.logs.length} nhật ký)
+- Nhật ký gần nhất: ${proj.logs[0] ? `${proj.logs[0].date}: ${proj.logs[0].workDesc} (Chuẩn bị: ${proj.logs[0].nextPrep})` : "Chưa có"}
+- Tồn kho vật tư hiện tại: ${Object.entries(matStock).map(([k, v]) => `${k}: ${v}`).join(", ") || "Chưa có"}
+- Nhân sự công nhật (${proj.workers.length} người): ${proj.workers.map(w => `${w.name} (${w.role}, hôm nay: ${w.records?.[today] || 0} công)`).join(", ") || "Chưa có"}
+- Các đội khoán: ${proj.teams.map(t => `${t.name} (${t.main} thợ chính, ${t.helper} thợ phụ)`).join(", ") || "Chưa có"}
+- Tài chính dự án: Tổng Thu ${formatMoney(totalIn)} | Tổng Chi ${formatMoney(totalOut)} | Tồn quỹ ${formatMoney(totalIn - totalOut)}`;
+        }
+
+        function appendChatBubble(role, text, imgSrc = "", sources = []) {
+            const box = document.getElementById("geminiChatMessages");
+            const safeHtml = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\n/g, "<br>");
+
+            if (role === "user") {
+                box.innerHTML += `
+                    <div class="flex justify-end">
+                        <div class="bg-slate-900 text-white rounded-2xl rounded-tr-xs p-2.5 max-w-[85%] space-y-1.5 shadow-2xs">
+                            ${imgSrc ? `<img src="${imgSrc}" class="w-full max-h-36 object-cover rounded-xl border border-slate-700">` : ""}
+                            <div class="leading-relaxed">${safeHtml}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const msgId = "gmsg_" + Date.now() + Math.floor(Math.random() * 100);
+                const sourcesHtml = sources.length
+                    ? `<div class="pt-1.5 mt-1.5 border-t border-slate-100 text-[10px] text-slate-500">Nguồn tham khảo: ${sources.map(s => `<a href="${s.uri}" target="_blank" class="text-indigo-600 underline mr-2">${s.title}</a>`).join("")}</div>`
+                    : "";
+
+                box.innerHTML += `
+                    <div class="flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[11px] shrink-0 mt-0.5">✨</span>
+                        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-2.5 text-slate-800 max-w-[88%] shadow-2xs">
+                            <div id="${msgId}" class="leading-relaxed">${safeHtml}</div>
+                            ${sourcesHtml}
+                            <div class="mt-1.5 flex justify-end">
+                                <button onclick="copyTextSafe(document.getElementById('${msgId}').innerText, 'Đã sao chép phản hồi AI!')" class="text-[10px] font-bold text-indigo-600 hover:underline cursor-pointer">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendQuickGeminiPrompt(promptText) {
+            document.getElementById("geminiChatInput").value = promptText;
+            sendGeminiChatMessage();
+        }
+
+        async function sendGeminiChatMessage() {
+            const inputEl = document.getElementById("geminiChatInput");
+            const userText = inputEl.value.trim();
+            const attachedImg = geminiPendingImageBase64;
+            if (!userText && !attachedImg) return;
+
+            const promptToSend = userText || "Hãy phân tích hình ảnh này dưới góc độ kỹ sư xây dựng hiện trường.";
+            inputEl.value = "";
+            removeGeminiChatImage();
+            appendChatBubble("user", promptToSend, attachedImg);
+
+            const sendBtn = document.getElementById("btnSendGeminiChat");
+            sendBtn.disabled = true;
+            sendBtn.textContent = "...";
+
+            const box = document.getElementById("geminiChatMessages");
+            const loadingId = "gemini_loading_" + Date.now();
+            box.innerHTML += `
+                <div id="${loadingId}" class="flex items-center gap-2 text-[11px] text-indigo-600 font-bold pl-1">
+                    <span class="animate-spin">⚙️</span> Gemini đang phân tích dữ liệu công trình...
+                </div>
+            `;
+            box.scrollTop = box.scrollHeight;
+
+            const userParts = [{ text: promptToSend }];
+            if (attachedImg && attachedImg.startsWith("data:image")) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: "image/jpeg",
+                        data: attachedImg.split(",")[1]
+                    }
+                });
+            }
+            geminiChatHistory.push({ role: "user", parts: userParts });
+
+            const useSearch = document.getElementById("geminiUseSearchToggle").checked;
+            const systemInstructionText = `Bạn là Trợ Lý Kỹ Sư Xây Dựng & Quản Lý Dự Án AI cao cấp của DATCONS DAILY.
+Quy tắc trả lời:
+1. Trả lời bằng tiếng Việt rõ ràng, thực tế công trường, có cấu trúc gạch đầu dòng dễ đọc trên điện thoại.
+2. Khi được hỏi về dự án hiện tại, hãy sử dụng chính xác số liệu thực tế dưới đây:
+${buildProjectContextForGemini()}
+3. Nếu người dùng nhờ tính toán khối lượng, kiểm tra tiêu chuẩn TCVN hoặc soạn tin nhắn báo cáo cho Chủ đầu tư, hãy trình bày chuẩn xác để người dùng có thể sao chép dùng ngay.`;
+
+            let replyText = "";
+            let sources = [];
+            const effectiveKey = getEffectiveGeminiKey();
+
+            try {
+                if (!effectiveKey) {
+                    throw new Error("NO_API_KEY");
+                }
+                const payload = {
+                    contents: geminiChatHistory.slice(-10),
+                    systemInstruction: { parts: [{ text: systemInstructionText }] }
+                };
+                if (useSearch) {
+                    payload.tools = [{ google_search: {} }];
+                }
+
+                const res = await fetchWithBackoff(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${effectiveKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                const candidate = result?.candidates?.[0];
+                replyText = candidate?.content?.parts?.[0]?.text || "";
+
+                const grounding = candidate?.groundingMetadata;
+                if (grounding && grounding.groundingAttributions) {
+                    sources = grounding.groundingAttributions
+                        .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                        .filter(s => s.uri && s.title);
+                }
+            } catch (e) {
+                const proj = getActiveProject();
+                if (e.message === "NO_API_KEY") {
+                    replyText = `⚠️ Bạn đang chạy ứng dụng ở chế độ Web độc lập nhưng chưa nhập **Khóa Gemini API**.\n\n👉 Nhấn nút **📲 Cài App** ở góc trên bên phải → dán khóa **Gemini API Key** (lấy miễn phí tại aistudio.google.com) rồi bấm **Lưu Key** để kích hoạt AI 100%!\n\n📊 **Tóm tắt nhanh dữ liệu dự án "${proj ? proj.name : ''}":**\n${buildProjectContextForGemini()}`;
+                } else {
+                    replyText = `Tôi đã ghi nhận yêu cầu: **"${promptToSend}"**.\n\n📊 **Tóm tắt nhanh dự án "${proj ? proj.name : ''}":**\n${buildProjectContextForGemini()}`;
+                }
+            }
+
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.remove();
+
+            if (replyText) {
+                geminiChatHistory.push({ role: "model", parts: [{ text: replyText }] });
+                appendChatBubble("model", replyText, "", sources);
+            }
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Gửi";
+        }
+
+        // ================= RENDER TOÀN BỘ GIAO DIỆN =================
+        function renderLaborUI() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const range = getSatToFriRange();
+            document.getElementById("laborWeekRangeText").textContent = `Kỳ lương tuần: ${range.label}`;
+
+            const headerRow = document.getElementById("weeklyAttendanceHeader");
+            headerRow.innerHTML = `
+                <th class="py-2 px-2.5 font-bold sticky left-0 bg-slate-900 z-10 min-w-[130px]">Họ tên / Đơn giá</th>
+                ${range.daysList.map(d => `<th class="py-2 px-1 text-center font-bold min-w-[44px]"><div>${d.dayShort}</div><div class="text-[9px] text-amber-400 font-normal">${d.dayNum}</div></th>`).join("")}
+                <th class="py-2 px-2 text-right font-bold min-w-[54px]">Công</th>
+            `;
+
+            const workersBox = document.getElementById("dailyWorkersList");
+            if (!proj.workers.length) {
+                workersBox.innerHTML = `<tr><td colspan="9" class="text-slate-400 text-xs text-center py-6">Chưa có danh sách công nhật. Thêm nhân sự ở bên dưới.</td></tr>`;
+            } else {
+                workersBox.innerHTML = proj.workers.map((w, idx) => {
+                    const totalWeekDays = range.daysList.reduce((sum, d) => sum + (w.records?.[d.dateStr] || 0), 0);
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2 px-2.5 sticky left-0 bg-white border-r border-slate-100">
+                                <div class="font-bold text-slate-900 text-xs truncate">${idx + 1}. ${w.name}</div>
+                                <div class="text-[10px] text-slate-500">${w.role || 'Công nhật'} • ${formatMoney(w.rate)}</div>
+                            </td>
+                            ${range.daysList.map(d => {
+                                const val = w.records?.[d.dateStr] || 0;
+                                const badgeStyle = val >= 1.5 ? 'bg-amber-500 text-slate-950 font-black' :
+                                                   val === 1.0 ? 'bg-emerald-600 text-white font-extrabold' :
+                                                   val === 0.5 ? 'bg-blue-100 text-blue-800 font-bold' :
+                                                   'bg-slate-100 text-slate-400';
+                                return `
+                                    <td class="p-1 text-center">
+                                        <button onclick="cycleWorkerDayAttendance(${w.id}, '${d.dateStr}')" class="w-9 h-8 rounded-lg text-[11px] transition cursor-pointer ${badgeStyle}">
+                                            ${val}
+                                        </button>
+                                    </td>
+                                `;
+                            }).join("")}
+                            <td class="py-2 px-2 text-right font-black text-emerald-700">${totalWeekDays}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            const teamsBox = document.getElementById("contractorTeamsList");
+            teamsBox.innerHTML = proj.teams.length ? "" : `<p class="text-slate-400 text-xs text-center py-3">Chưa có đội khoán nào.</p>`;
+            proj.teams.forEach(t => {
+                teamsBox.innerHTML += `
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-slate-900 text-xs">${t.name}</div>
+                            <div class="text-[11px] text-slate-600">Thợ chính: <strong>${t.main}</strong> • Thợ phụ: <strong>${t.helper}</strong></div>
+                        </div>
+                        <span class="px-2.5 py-1 bg-amber-100 text-amber-900 font-extrabold rounded-lg text-xs">${t.main + t.helper} người</span>
+                    </div>
+                `;
+            });
+
+            const weeklyBox = document.getElementById("weeklyLaborSummaryBox");
+            let totalGross = 0;
+            let totalNet = 0;
+            let html = "";
+
+            proj.workers.forEach((w, idx) => {
+                const days = range.daysList.reduce((sum, d) => sum + (w.records?.[d.dateStr] || 0), 0);
+                const gross = days * (w.rate || 0);
+                const allowance = Number(w.allowance) || 0;
+                const advance = Number(w.advance) || 0;
+                const net = gross + allowance - advance;
+                totalGross += gross;
+                totalNet += net;
+
+                html += `
+                    <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="font-extrabold text-slate-900 text-xs">${idx + 1}. ${w.name} <span class="text-[10px] font-semibold text-slate-500">(${w.role || 'Công nhật'})</span></div>
+                                <div class="text-[10px] text-slate-600">Tổng công tuần: <strong>${days} công</strong> × ${formatMoney(w.rate)} = <strong>${formatMoney(gross)}</strong></div>
+                            </div>
+                            ${isAdmin ? `<button onclick="deleteDailyWorker(${w.id})" class="text-[10px] text-rose-500 font-bold cursor-pointer">Xóa</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-semibold">Phụ cấp (+):</label>
+                                <input type="number" value="${allowance}" onchange="updateWorkerPayrollField(${w.id}, 'allowance', this.value)" class="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg font-bold text-blue-700">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-semibold">Đã tạm ứng (-):</label>
+                                <input type="number" value="${advance}" onchange="updateWorkerPayrollField(${w.id}, 'advance', this.value)" class="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg font-bold text-rose-600">
+                            </div>
+                        </div>
+                        <div class="pt-1.5 border-t border-slate-200 flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-700">Thực lĩnh kỳ này:</span>
+                            <span class="text-sm font-black text-emerald-700">${formatMoney(net)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="p-3.5 bg-slate-900 text-white rounded-2xl space-y-1">
+                    <div class="flex justify-between text-[11px] text-slate-300">
+                        <span>Tổng lương công nhật trước khấu trừ:</span>
+                        <span>${formatMoney(totalGross)}</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-black text-amber-400 pt-1 border-t border-slate-800">
+                        <span>TỔNG THỰC LĨNH CHI TRẢ T6:</span>
+                        <span>${formatMoney(totalNet)}</span>
+                    </div>
+                </div>
+            `;
+            weeklyBox.innerHTML = html;
+        }
+
+        function refreshAllUI() {
+            const proj = getActiveProject();
+
+            document.getElementById("roleIcon").textContent = isAdmin ? "🛡️" : "🔒";
+            document.getElementById("roleText").textContent = isAdmin ? "Admin" : "Nhân viên";
+            document.getElementById("roleBadgeBtn").className = isAdmin
+                ? "px-2.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[10px] flex items-center gap-1 cursor-pointer shadow"
+                : "px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer";
+
+            const triggerText = document.getElementById("activeProjectTriggerText");
+            const countBadge = document.getElementById("projectCountBadge");
+
+            if (!proj) {
+                if (triggerText) triggerText.textContent = "Chưa có dự án - Nhấn '+ Dự án'";
+                if (countBadge) countBadge.textContent = "0 DA ▾";
+                document.getElementById("heroContractNo").textContent = "HĐ số: ---";
+                document.getElementById("heroProjectName").textContent = "Chưa có công trình nào";
+                document.getElementById("heroDayCounter").textContent = "--";
+                document.getElementById("heroStartDate").textContent = "--/--/----";
+                document.getElementById("heroDuration").textContent = "-- ngày";
+                return;
+            }
+
+            if (triggerText) triggerText.textContent = `🏗️ ${proj.name}`;
+            if (countBadge) countBadge.textContent = `${appState.projects.length} DA ▾`;
+
+            const start = new Date(proj.startDate);
+            const dayNum = Math.max(1, Math.floor((new Date() - start) / (1000 * 60 * 60 * 24)) + 1);
+            document.getElementById("heroContractNo").textContent = `HĐ số: ${proj.contractNo}`;
+            document.getElementById("heroProjectName").textContent = proj.name;
+            document.getElementById("heroDayCounter").textContent = `Ngày ${dayNum}`;
+            document.getElementById("heroStartDate").textContent = proj.startDate;
+            document.getElementById("heroDuration").textContent = `${proj.duration} ngày`;
+
+            const range = getSatToFriRange();
+            document.getElementById("matWeekRangeText").textContent = range.label + (range.isFriday ? " (Hôm nay Thứ 6 - Chốt sổ!)" : "");
+            document.getElementById("matTxCountBadge").textContent = `${proj.materials.length} phiếu`;
+            const matList = document.getElementById("materialSummaryList");
+            matList.innerHTML = proj.materials.length ? "" : `<p class="text-slate-400 text-center py-3">Chưa có phiếu nhập/xuất vật tư nào.</p>`;
+            proj.materials.forEach(m => {
+                const isIn = m.type === "IN";
+                matList.innerHTML += `
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isIn ? 'NHẬP' : 'XUẤT'}</span>
+                                <span class="font-bold text-slate-900 truncate">${m.name}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${m.date} • ${m.note}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-black text-xs ${isIn ? 'text-emerald-700' : 'text-rose-700'}">${isIn ? '+' : '-'}${m.qty} ${m.unit}</span>
+                            ${isAdmin ? `<button onclick="deleteMaterialTx(${m.id})" class="text-rose-500 text-xs font-bold cursor-pointer">✕</button>` : `<span class="text-[10px]">🔒</span>`}
+                        </div>
+                    </div>
+                `;
+            });
+
+            renderLaborUI();
+
+            if (!document.getElementById("finDate").value) document.getElementById("finDate").value = getTodayStr();
+            const totalIn = proj.finance.filter(f => f.type === "IN").reduce((s, f) => s + f.amount, 0);
+            const totalOut = proj.finance.filter(f => f.type === "OUT").reduce((s, f) => s + f.amount, 0);
+            document.getElementById("finTotalIn").textContent = "+ " + formatMoney(totalIn);
+            document.getElementById("finTotalOut").textContent = "- " + formatMoney(totalOut);
+            document.getElementById("finBalanceAmount").textContent = formatMoney(totalIn - totalOut);
+
+            const finList = document.getElementById("financeList");
+            finList.innerHTML = proj.finance.length ? "" : `<p class="text-slate-400 text-center py-3">Chưa có giao dịch thu chi.</p>`;
+            proj.finance.forEach(f => {
+                const isIn = f.type === "IN";
+                finList.innerHTML += `
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">${f.note}</div>
+                            <div class="text-[10px] text-slate-500">${f.date}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-extrabold ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${isIn ? '+' : '-'}${formatMoney(f.amount)}</span>
+                            ${isAdmin ? `<button onclick="deleteFinanceRecord(${f.id})" class="text-rose-500 text-xs font-bold cursor-pointer">✕</button>` : `<span class="text-[10px]">🔒</span>`}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("cfgProjectName").value = proj.name;
+            document.getElementById("cfgContractNo").value = proj.contractNo;
+            document.getElementById("cfgClientName").value = proj.client;
+            document.getElementById("cfgStartDate").value = proj.startDate;
+            document.getElementById("cfgDuration").value = proj.duration;
+            document.getElementById("cfgScope").value = proj.scope;
+            document.querySelectorAll(".contract-input").forEach(inp => inp.disabled = !isAdmin);
+            document.getElementById("contractLockIndicator").textContent = isAdmin ? "🛡️ Admin đang mở khóa" : "🔒 Chỉ Admin sửa";
+
+            const cumVal = proj.logs.reduce((s, l) => s + (l.value || 0), 0);
+            document.getElementById("totalCumulativeValue").textContent = `Lũy kế: ${formatMoney(cumVal)}`;
+            const logsList = document.getElementById("savedLogsList");
+            logsList.innerHTML = proj.logs.length ? "" : `<p class="text-slate-400 text-center py-3">Chưa có nhật ký nào được lưu cho dự án này.</p>`;
+            proj.logs.forEach(l => {
+                logsList.innerHTML += `
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-extrabold text-slate-900">📅 ${l.date} (Ngày ${l.dayNum})</span>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-emerald-700">${formatMoney(l.value)}</span>
+                                ${isAdmin ? `<button onclick="deleteSavedLog(${l.id})" class="text-rose-500 text-xs font-bold cursor-pointer">Xóa</button>` : `<span>🔒</span>`}
+                            </div>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">${l.workDesc}</p>
+                        <div class="text-[11px] text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-100">
+                            <strong>Chuẩn bị:</strong> ${l.nextPrep}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.onload = function() {
+            refreshAllUI();
+        };
+    </script>
+</body>
+</html>
